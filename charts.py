@@ -7,7 +7,6 @@ Colour rules (so the dashboard stays consistent):
 """
 from __future__ import annotations
 
-import math
 
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots

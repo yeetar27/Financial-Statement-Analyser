@@ -15,7 +15,6 @@ from dataclasses import dataclass, field
 from statistics import pstdev
 from typing import Optional
 
-import pandas as pd
 
 from utils import (AMBER, GREEN, NA, RED, Metric, fmt_value, get, growth_metric, is_missing,
                    prev_year, safe_div, traffic_light)

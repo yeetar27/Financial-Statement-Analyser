@@ -23,7 +23,7 @@ BG, PANEL, BORDER, MUTED = "#070B18", "#16204A", "#3B4A7A", "#CBD5E1"
 CSS = f"""
 <style>
 .stApp {{ background: radial-gradient(900px 500px at 15% -10%, #1E1B4B 0%, transparent 60%), {BG}; }}
-.block-container {{ padding-top: 3.6rem; max-width: 1200px; }}
+.block-container {{ padding-top: 4.4rem; max-width: 1200px; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 h1, h2, h3, h4 {{ color:#fff; letter-spacing:-0.01em; }}
 a {{ color:{CYAN}; }}
@@ -112,7 +112,7 @@ table.h2h td.win {{ background:rgba(103,232,249,.10); color:#fff; font-weight:70
 html {{ font-size: 112.5%; }}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp span {{ color:#F8FAFC; }}
 .stApp [data-testid="stCaptionContainer"], .stApp .stCaption {{ color:{MUTED}; }}
-.block-container {{ max-width: 1560px; padding-left: 3.5rem; padding-right: 3.5rem; }}
+.block-container {{ width:100%; max-width: 1700px; margin-left:auto; margin-right:auto; padding-left: 3.5rem; padding-right: 3.5rem; }}
 header[data-testid="stHeader"] {{ height:4.6rem; background:#0B1330; border-bottom:2px solid {BORDER}; box-shadow:0 4px 24px rgba(0,0,0,.45); }}
 [data-testid="stToolbar"] {{ height:4.6rem; width:100%; padding:0 1.5rem; }}
 nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5rem; }}
@@ -120,10 +120,12 @@ nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5
 [data-testid="stTopNavSection"] * {{ font-size:1.15rem; font-weight:700; color:#fff; }}
 [data-testid="stTopNavSection"]:hover {{ background:rgba(103,232,249,.16); }}
 [data-testid="stTopNavLink"] {{ font-size:1.1rem; font-weight:600; }}
-[data-testid="stSidebar"] {{ min-width:340px; width:340px !important; background:#0B1330; border-right:2px solid {BORDER}; box-shadow:4px 0 24px rgba(0,0,0,.4); }}
+[data-testid="stSidebar"] {{ background:#0B1330; }}
+[data-testid="stSidebar"][data-collapsed="false"] {{ min-width:340px; width:340px !important; border-right:2px solid {BORDER}; box-shadow:4px 0 24px rgba(0,0,0,.4); }}
+[data-testid="stSidebar"][data-collapsed="true"] {{ min-width:0 !important; width:0 !important; max-width:0 !important; border:0; box-shadow:none; overflow:hidden; }}
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ padding:0.55rem 0.9rem; }}
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] * {{ font-size:1.1rem; font-weight:600; color:#fff; }}
-.menu-h {{ color:{CYAN}; font-size:0.85rem; margin:1.4rem 4px 0.3rem; }}
+.menu-h {{ color:{CYAN}; font-size:0.85rem; margin:1.4rem 4px 0.6rem; }}
 .co-name {{ font-size:1.4rem; margin-bottom:0.4rem; }} .co-sub {{ color:{MUTED}; font-size:1rem; }}
 .card, .snap, .feat, .score, [data-testid="stMetric"], [data-testid="stExpander"] {{ border:1.5px solid {BORDER}; }}
 .card .label, .card .note, .snap .reason, .feat-d, .muted {{ color:{MUTED}; }}
