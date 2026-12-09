@@ -146,3 +146,13 @@ def peer_bars(labels, company, median_vals, name):
     fig.update_yaxes(ticksuffix="%", zeroline=True, zerolinecolor="#475569")
     fig.update_layout(barmode="group")
     return _base(fig, 360, "Company vs peer median (%)")
+
+
+def head_to_head(labels, a_vals, b_vals, name_a, name_b, title="Head to head (%)"):
+    """Two companies side by side on several percentage-type metrics."""
+    fig = go.Figure()
+    fig.add_bar(x=labels, y=a_vals, name=name_a, marker_color=NAVY)
+    fig.add_bar(x=labels, y=b_vals, name=name_b, marker_color=LIGHT_BLUE)
+    fig.update_yaxes(ticksuffix="%", zeroline=True, zerolinecolor="#475569")
+    fig.update_layout(barmode="group")
+    return _base(fig, 360, title)

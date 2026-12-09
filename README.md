@@ -42,7 +42,7 @@ Compare (side by side, and vs industry peers) · Methodology.
 
 | File | What it does |
 |---|---|
-| `app.py` | **The website.** Layout only: ticker box, the 7 tabs, buttons. No formulas here. Start reading here. |
+| `app.py` | **The website.** Layout only: the website pages and the navigation bar. No formulas here. Start reading here. |
 | `data.py` | **Fetching.** Downloads statements from Yahoo Finance (cached for 1 hour), then tidies Yahoo's row names into one clean table. If Yahoo renames a row, fix the `ALIASES` list. |
 | `ratios.py` | **The 8 classic ratios** (margins, ROE, ROA, current ratio, debt-to-equity, growth), their green/amber/red thresholds, and the **DuPont split of ROE**. |
 | `cashflow.py` | **Free cash flow:** FCF, FCF margin, FCF conversion, capex intensity, capex ÷ depreciation. |
@@ -85,3 +85,19 @@ Quarterly data: Yahoo usually gives only 4-5 quarters, and some companies (e.g. 
 Peer lists are hand-picked and may not be truly comparable; edit them in `peers.py` or type your own tickers in the app.
 Yahoo data can be incomplete or restated; US and Singapore companies use different accounting standards;
 all thresholds are rules of thumb; Beneish and Altman do **not** suit banks and insurers. See the in-app **Methodology** tab.
+
+
+## How the website is organised (multi-page)
+
+| File | What it does |
+|---|---|
+| `app.py` | Entry point: sets up the page list and the top navigation bar |
+| `views.py` | One small function per page (Home, Overview, Ratios, ... About) |
+| `sections.py` | What each page shows (the content that used to be tabs) |
+| `shell.py` | Shared pieces: side menu, ticker box, page header, Back/Next, footer |
+| `components.py` | The dark neon CSS and small UI pieces |
+| `assets/` | `icon.png` (browser tab icon) and `logo.svg` |
+| `.streamlit/config.toml` | Dark theme colours |
+
+Pages: **Home**, **Analyse** (Overview, Statements, Ratios, DuPont, Trust Checks, Health Scores, Red Flags & Summary,
+Free Cash Flow, Quarterly & TTM), **Compare** (Two stocks, Vs peers, Up to 3 stocks), **Learn** (Glossary, Methodology), **About**.

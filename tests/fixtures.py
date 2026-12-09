@@ -146,16 +146,25 @@ QUARTERLY = {
 
 EMPTY = pd.DataFrame()
 FIXTURES = {"AAPL": AAPL, "D05.SI": DBS, "WEAK": WEAK, "SPARSE": SPARSE}
+FIXTURES["NOINFO"] = dict(AAPL, info={})  # statements fine, company details blocked
 
 
-def fake_download(ticker: str):
-    """Same return shape as data._download: (info, income, balance, cashflow, errors)."""
+def fake_download_statements(ticker: str):
+    """Same return shape as data._download_statements: (income, balance, cashflow, errors)."""
     if ticker == "NETFAIL":  # simulate no internet
-        return {}, EMPTY, EMPTY, EMPTY, [ConnectionError("offline")]
+        return EMPTY, EMPTY, EMPTY, [ConnectionError("offline")]
     f = FIXTURES.get(ticker)
     if f is None:  # unknown / invalid ticker: Yahoo returns empty tables
-        return {}, EMPTY, EMPTY, EMPTY, []
-    return f["info"], f["income"].copy(), f["balance"].copy(), f["cashflow"].copy(), []
+        return EMPTY, EMPTY, EMPTY, []
+    return f["income"].copy(), f["balance"].copy(), f["cashflow"].copy(), []
+
+
+def fake_download_info(ticker: str) -> dict:
+    """Same as data._download_info. 'NOINFO' simulates Yahoo refusing company details (statements still work)."""
+    if ticker == "NOINFO":
+        return {}
+    f = FIXTURES.get(ticker)
+    return dict(f["info"]) if f else {}
 
 
 def fake_download_quarterly(ticker: str):
@@ -169,5 +178,6 @@ def fake_download_quarterly(ticker: str):
 def install():
     """Replace the real Yahoo downloads with the fake ones (call before importing the app)."""
     import data
-    data._download = fake_download
+    data._download_statements = fake_download_statements
+    data._download_info = fake_download_info
     data._download_quarterly = fake_download_quarterly

@@ -90,6 +90,24 @@ def test_sparse_never_crashes():
     print("Sparse     : no crash | Piotroski tests available %d/9" % a.piotroski.available)
 
 
+def test_company_details_blocked():
+    """Yahoo refuses company details (what happened on Streamlit Cloud): statements must still work."""
+    a = analyse("NOINFO")
+    assert a.error is None and a.data.info_missing
+    assert a.data.name == "NOINFO" and a.data.sector == "N/A"
+    assert a.piotroski.available == 9 and a.beneish.score is not None
+    assert a.altman.score is None and "market cap" in a.altman.note.lower()   # skipped, with a reason
+    assert not a.is_financial
+    bank = analyse("D05.SI")
+    import data as _d
+    from analysis import Analysis, analyse_data
+    from data import CompanyData
+    nb = analyse_data(CompanyData("D05.SI", {}, _d._clean_statement(fixtures.DBS["income"]),
+                                  _d._clean_statement(fixtures.DBS["balance"]), _d._clean_statement(fixtures.DBS["cashflow"])))
+    assert nb.is_financial                                                   # bank guessed from the statements
+    print("No details : statements still work; Altman skipped; bank detected without sector")
+
+
 def test_dupont_fcf():
     a = analyse("AAPL")
     y = a.year
@@ -144,26 +162,41 @@ def test_peers():
 
 
 # ------------------------------------------------------------------ UI test
-def _run_ui(ticker):
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+PAGE_FUNCS = ["home", "overview", "statements", "ratios", "dupont", "trust", "health", "redflags", "cashflow",
+              "quarterly", "two", "peers", "side", "glossary", "method", "about"]
+
+
+def _run_page(ticker, func):
+    """Draw one page function on fake data, exactly as the navigation bar would."""
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(os.path.join(os.path.dirname(__file__), "..", "app.py"), default_timeout=60)
-    at.session_state["ticker_input"] = ticker
+    code = (f"import sys\nsys.path[:0] = [{ROOT!r}, {os.path.join(ROOT, 'tests')!r}]\n"
+            "import fixtures\nfixtures.install()\nimport streamlit as st, components as ui, views\n"
+            f"ui.inject_css()\nst.session_state['ticker'] = {ticker!r}\nviews.{func}()\n")
+    at = AppTest.from_string(code, default_timeout=90)
     at.run()
     return at
 
 
-def test_ui_all_tickers():
-    for t in ["AAPL", "D05.SI", "WEAK", "SPARSE", "XXXXINVALID"]:
-        at = _run_ui(t)
-        assert not at.exception, (t, [e.value for e in at.exception])
-        errs = [e.value for e in at.error]
-        if t == "XXXXINVALID":
-            assert errs and "No financial statements" in errs[0]
-        else:
-            # the in-tab safety net prints "unexpected problem": must never appear
-            assert not any("unexpected problem" in e for e in errs), (t, errs)
-            assert len(at.tabs) >= 10
-        print(f"UI {t:12s}: ok ({len(at.tabs)} tabs, {len(at.error)} error boxes)")
+def test_ui_all_pages():
+    for t in ["AAPL", "D05.SI", "WEAK", "SPARSE", "NOINFO"]:
+        for fn in PAGE_FUNCS:
+            at = _run_page(t, fn)
+            assert not at.exception, (t, fn, [e.value for e in at.exception])
+            errs = [e.value for e in at.error]
+            assert not any("unexpected problem" in e for e in errs), (t, fn, errs)
+        print(f"UI {t:8s}: {len(PAGE_FUNCS)} pages ok")
+    at = _run_page("XXXXINVALID", "overview")
+    assert not at.exception and any("No financial statements" in e.value for e in at.error)
+    print("UI invalid ticker: friendly error ok")
+
+
+def test_app_router_starts():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=60)
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    print("UI router: app.py starts")
 
 
 if __name__ == "__main__":
