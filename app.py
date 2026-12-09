@@ -1,7 +1,7 @@
 """
 app.py - the website (Streamlit). Run it with:  streamlit run app.py
 
-This file is ONLY about layout: sidebar, 8 tabs, and calling the other files.
+This file is ONLY about layout: header, 7 tabs, and calling the other files.
 No formulas live here (see ratios.py, quality.py, scores.py).
 """
 from __future__ import annotations
@@ -22,14 +22,14 @@ from content import (DISCLAIMER, EXPLAIN, GENERAL_LIMITATIONS, GLOSSARY, METHOD_
 from data import fetch_quarterly, statement_for_display
 from utils import AMBER, GREEN, NA, RED, STATUS_EMOJI, fmt_money, fmt_value, get, is_missing
 
-st.set_page_config(page_title="Financial Statement Analyser", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Financial Statement Analyser", page_icon="📊", layout="wide", initial_sidebar_state="collapsed")
 ui.inject_css()
 
 EXAMPLES = [("AAPL", "Apple (US)"), ("MSFT", "Microsoft (US)"), ("TSLA", "Tesla (US)"),
             ("D05.SI", "DBS Group (Singapore bank)"), ("Z74.SI", "Singtel (Singapore)"), ("C6L.SI", "Singapore Airlines")]
 
 # ==========================================================================
-# Sidebar: ticker box, example buttons, glossary
+# Top of page: brand, ticker box, example buttons
 # ==========================================================================
 st.session_state.setdefault("ticker_input", "AAPL")
 
@@ -38,33 +38,19 @@ def _set_ticker(t: str):
     st.session_state["ticker_input"] = t
 
 
-with st.sidebar:
-    st.title("📊 FS Analyser")
-    st.text_input("Ticker symbol", key="ticker_input",
-                  help="US: AAPL, MSFT. Singapore: add .SI (e.g. D05.SI for DBS). Press Enter to analyse.")
-    st.caption("Quick examples:")
-    cols = st.sidebar.columns(2)
-    for i, (t, desc) in enumerate(EXAMPLES):
-        cols[i % 2].button(t, key=f"ex_{t}", help=desc, on_click=_set_ticker, args=(t,), width="stretch")
-    st.divider()
-    with st.expander("📖 Glossary of basic terms"):
-        q = st.text_input("Search a term", key="gloss_q", placeholder="e.g. equity").strip().lower()
-        shown = 0
-        for term, meaning in GLOSSARY.items():
-            if q in term.lower() or q in meaning.lower():
-                st.markdown(f"**{term}**: {meaning}")
-                shown += 1
-        if not shown:
-            st.caption("No match. Try another word.")
-    st.caption("Data: Yahoo Finance (via yfinance). Educational use only.")
+st.markdown('<div class="brand"><div class="logo">F</div><div class="name">FS Analyser</div></div>', unsafe_allow_html=True)
+with st.form("ticker_form", border=False):
+    c_in, c_go = st.columns([5, 1], vertical_alignment="bottom")
+    c_in.text_input("Ticker symbol", key="ticker_input",
+                    help="US: AAPL, MSFT. Singapore: add .SI (e.g. D05.SI for DBS). Press Enter to analyse.")
+    c_go.form_submit_button("Analyse", width="stretch")
+ex_cols = st.columns(len(EXAMPLES))
+for col, (t, desc) in zip(ex_cols, EXAMPLES):
+    col.button(t, key=f"ex_{t}", help=desc, on_click=_set_ticker, args=(t,), width="stretch")
 
-# ==========================================================================
-# Header
-# ==========================================================================
-st.title("Financial Statement Analyser")
+st.markdown('<div class="hero-title">Can the numbers be <span class="grad">trusted?</span></div>', unsafe_allow_html=True)
 st.markdown('<div class="tagline">Checks whether the numbers can be trusted, explained for beginners.</div>',
             unsafe_allow_html=True)
-st.caption(DISCLAIMER)
 
 ticker = st.session_state["ticker_input"].strip()
 with st.spinner(f"Fetching and analysing {ticker.upper()}..."):
@@ -72,7 +58,7 @@ with st.spinner(f"Fetching and analysing {ticker.upper()}..."):
 
 if A.error:
     st.error(A.error, icon="⚠️")
-    st.info("Try one of the example tickers in the sidebar.")
+    st.info("Try one of the example tickers above.")
     st.stop()
 
 
@@ -125,6 +111,8 @@ def tab_overview():
         st.warning("This looks like a bank, insurer or other financial company. Its statements work differently "
                    "(deposits and loans instead of inventory and sales), so the Beneish, Altman and several "
                    "ratios are **not suitable** and are shown for reference only.", icon="🏦")
+
+    summary_block()
 
     if d.description:
         st.markdown("### About the company")
@@ -405,17 +393,18 @@ def tab_health():
 # ==========================================================================
 # Tab 6: Summary & red flags (+ optional AI)
 # ==========================================================================
-def tab_summary():
+def summary_block():
+    st.markdown("### 🚩 Strengths and warning signs")
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("### 💪 Strengths")
+        st.markdown("#### 💪 Strengths")
         if A.strengths:
             for s in A.strengths:
                 ui.item(GREEN, s)
         else:
             st.caption("No clear strengths were detected with the available data.")
     with c2:
-        st.markdown("### 🚩 Warning signs")
+        st.markdown("#### 🚩 Warning signs")
         if A.warnings:
             for status, s in A.warnings:
                 ui.item(status, s)
@@ -560,6 +549,17 @@ def compare_side_by_side():
 # ==========================================================================
 # Tab 8: Methodology
 # ==========================================================================
+def glossary_block():
+    q = st.text_input("Search a term", key="gloss_q", placeholder="e.g. equity").strip().lower()
+    shown = 0
+    for term, meaning in GLOSSARY.items():
+        if q in term.lower() or q in meaning.lower():
+            st.markdown(f"**{term}**: {meaning}")
+            shown += 1
+    if not shown:
+        st.caption("No match. Try another word.")
+
+
 def tab_methodology():
     st.markdown("Every formula in this app, what it means, how it is coloured, where the data comes from and what its limits are.")
     st.markdown("### ⚠️ General limitations")
@@ -591,10 +591,27 @@ def tab_methodology():
 # ==========================================================================
 # Assemble the tabs (each wrapped so one failure never takes down the page)
 # ==========================================================================
-TABS = [("📋 Overview", tab_overview), ("📑 Financial Statements", tab_statements), ("📐 Ratios", tab_ratios),
-        ("🔍 Earnings Quality", tab_quality), ("💵 Free Cash Flow", tab_cashflow),
-        ("🗓️ Quarterly & TTM", tab_quarterly), ("❤️ Health Scores", tab_health),
-        ("🚩 Summary & Red Flags", tab_summary), ("⚖️ Compare", tab_compare), ("📚 Methodology", tab_methodology)]
+def _group(names, funcs):
+    """Render several old tabs as sub-tabs inside one top-level tab."""
+    for container, fn in zip(st.tabs(names), funcs):
+        with container:
+            fn()
+
+
+def tab_trust():
+    _group(["Earnings quality", "Health scores"], [tab_quality, tab_health])
+
+
+def tab_cash():
+    _group(["Free cash flow", "Quarterly & TTM"], [tab_cashflow, tab_quarterly])
+
+
+def tab_learn():
+    _group(["Glossary", "Methodology"], [glossary_block, tab_methodology])
+
+
+TABS = [("Overview", tab_overview), ("Statements", tab_statements), ("Ratios", tab_ratios),
+        ("Trust Checks", tab_trust), ("Cash Flow", tab_cash), ("Compare", tab_compare), ("Learn", tab_learn)]
 
 for container, (_, render) in zip(st.tabs([name for name, _ in TABS]), TABS):
     with container:

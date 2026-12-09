@@ -24,7 +24,7 @@ pip install -r requirements.txt
 # 3. start the website
 streamlit run app.py
 ```
-Your browser opens at http://localhost:8501. Type a ticker (e.g. `AAPL`, or `D05.SI` for DBS) in the sidebar.
+Your browser opens at http://localhost:8501. Type a ticker (e.g. `AAPL`, or `D05.SI` for DBS) in the box at the top of the page.
 
 **Optional AI summary:** copy `.env.example` to `.env`, paste your OpenRouter key after `OPENROUTER_API_KEY=`, restart.
 Without a key the app works fully; only the AI button is disabled.
@@ -42,7 +42,7 @@ Compare (side by side, and vs industry peers) · Methodology.
 
 | File | What it does |
 |---|---|
-| `app.py` | **The website.** Layout only: sidebar, the 8 tabs, buttons. No formulas here. Start reading here. |
+| `app.py` | **The website.** Layout only: ticker box, the 7 tabs, buttons. No formulas here. Start reading here. |
 | `data.py` | **Fetching.** Downloads statements from Yahoo Finance (cached for 1 hour), then tidies Yahoo's row names into one clean table. If Yahoo renames a row, fix the `ALIASES` list. |
 | `ratios.py` | **The 8 classic ratios** (margins, ROE, ROA, current ratio, debt-to-equity, growth), their green/amber/red thresholds, and the **DuPont split of ROE**. |
 | `cashflow.py` | **Free cash flow:** FCF, FCF margin, FCF conversion, capex intensity, capex ÷ depreciation. |

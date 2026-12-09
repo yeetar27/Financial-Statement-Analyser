@@ -2,7 +2,7 @@
 charts.py - all Plotly charts in one place.
 
 Colour rules (so the dashboard stays consistent):
-  * Navy / light blue  = neutral data series
+  * Violet / cyan  = neutral data series
   * Green / amber / red = ONLY used to mean good / caution / bad
 """
 from __future__ import annotations
@@ -14,14 +14,16 @@ from plotly.subplots import make_subplots
 
 from utils import AMBER, GREEN, NA, RED, fmt_value, is_missing
 
-NAVY, LIGHT_BLUE, GREY = "#1F3A5F", "#7FA3CF", "#94A3B8"
-STATUS_COLOR = {GREEN: "#16A34A", AMBER: "#D97706", RED: "#DC2626", NA: GREY}
+NAVY, LIGHT_BLUE, GREY = "#A78BFA", "#67E8F9", "#94A3B8"  # neutral series: violet / cyan (names kept for old code)
+STATUS_COLOR = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: GREY}
 
 
 def _base(fig, height=300, title=None):
-    fig.update_layout(template="plotly_white", height=height, margin=dict(l=10, r=10, t=80 if title else 40, b=10),
+    fig.update_layout(template="plotly_dark", height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=80 if title else 70, b=10),
                       title=dict(text=title, font=dict(size=14), y=0.97, yanchor="top") if title else None,
-                      legend=dict(orientation="h", y=1.0, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif"))
+                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif", color="#E5E7EB"))
+    fig.update_xaxes(gridcolor="#1F2A4D")
+    fig.update_yaxes(gridcolor="#1F2A4D")
     return fig
 
 
@@ -37,7 +39,7 @@ def trend_line(years, values, unit="num", title=None, height=220):
                                line=dict(color=NAVY, width=3), marker=dict(size=8),
                                hovertemplate="%{x}: %{y:,.2f}" + suffix + "<extra></extra>"))
     fig.update_xaxes(type="category")
-    fig.update_yaxes(ticksuffix=suffix, zeroline=True, zerolinecolor="#CBD5E1")
+    fig.update_yaxes(ticksuffix=suffix, zeroline=True, zerolinecolor="#475569")
     return _base(fig, height, title)
 
 
@@ -87,7 +89,7 @@ def altman_gauge(score, safe=2.99, distress=1.81):
     for x0, x1, color in ((low, distress, STATUS_COLOR[RED]), (distress, safe, STATUS_COLOR[AMBER]),
                           (safe, top, STATUS_COLOR[GREEN])):
         fig.add_shape(type="rect", x0=x0, x1=x1, y0=0, y1=1, fillcolor=color, opacity=0.35, line_width=0)
-    fig.add_vline(x=score, line_width=4, line_color=NAVY, annotation_text=f"Z = {score:.2f}",
+    fig.add_vline(x=score, line_width=4, line_color="#FFFFFF", annotation_text=f"Z = {score:.2f}",
                   annotation_position="top")
     for xm, label in (((low + distress) / 2, "Distress"), ((distress + safe) / 2, "Grey"), ((safe + top) / 2, "Safe")):
         fig.add_annotation(x=xm, y=0.5, text=label, showarrow=False, font=dict(size=13))
