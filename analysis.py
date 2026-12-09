@@ -46,7 +46,14 @@ class Analysis:
 
     @property
     def is_financial(self) -> bool:
-        return self.data.is_financial
+        """Bank/insurer? Uses Yahoo's sector; if that is unavailable, guesses from the statements
+        (banks report no gross profit and no current assets)."""
+        if self.data.sector != "N/A" or self.data.industry != "N/A":
+            return self.data.is_financial
+        if self.fin.empty:
+            return False
+        return bool(self.fin["gross_profit"].isna().all() and self.fin["current_assets"].isna().all()
+                    and self.fin["total_liab"].notna().any())
 
 
 def analyse_data(data: CompanyData) -> Analysis:

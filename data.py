@@ -41,6 +41,11 @@ class CompanyData:
 
     # Convenience read-outs used by the Overview tab ------------------------
     @property
+    def info_missing(self) -> bool:
+        """True when Yahoo would not give company details (name/sector/currency)."""
+        return not (self.info.get("longName") or self.info.get("shortName") or self.info.get("sector"))
+
+    @property
     def name(self) -> str:
         return self.info.get("longName") or self.info.get("shortName") or self.ticker
 
@@ -77,23 +82,60 @@ class CompanyData:
 # --------------------------------------------------------------------------
 # Downloading
 # --------------------------------------------------------------------------
-def _download(ticker: str):
-    """The ONLY function that calls Yahoo. (Tests replace it with fake data.)"""
-    errors = []
+class _NotReady(Exception):
+    """Raised inside a cached function so that a FAILED download is never cached (Streamlit only caches successes)."""
+
+
+def _download_statements(ticker: str):
+    """Annual statements. The ONLY function that fetches them. (Tests replace it with fake data.)"""
+    errors, frames = [], []
     t = yf.Ticker(ticker)
-    frames = []
     for attr in ("income_stmt", "balance_sheet", "cashflow"):
         try:
             frames.append(getattr(t, attr))
         except Exception as exc:  # network error, rate limit, bad ticker ...
             errors.append(exc)
             frames.append(pd.DataFrame())
-    try:
-        info = t.info or {}
-    except Exception as exc:
-        errors.append(exc)
+    return frames[0], frames[1], frames[2], errors
+
+
+def _download_info(ticker: str) -> dict:
+    """
+    Company details (name, sector, currency, market cap). Yahoo often refuses the main `info` request from
+    shared cloud servers, so we try other, lighter Yahoo endpoints and merge whatever works.
+    """
+    t = yf.Ticker(ticker)
+    info = {}
+    try:  # 1) the full info request (best data, most often blocked on cloud servers)
+        info = dict(t.info or {})
+    except Exception:
         info = {}
-    return info, frames[0], frames[1], frames[2], errors
+    if not (info.get("longName") or info.get("shortName")) or not info.get("sector"):
+        try:  # 2) Yahoo's search endpoint: name, sector, industry
+            for q in yf.Search(ticker, max_results=8, news_count=0).quotes:
+                if str(q.get("symbol", "")).upper() == ticker:
+                    info.setdefault("longName", q.get("longname") or q.get("shortname"))
+                    info.setdefault("shortName", q.get("shortname"))
+                    info.setdefault("sector", q.get("sector") or q.get("sectorDisp"))
+                    info.setdefault("industry", q.get("industry") or q.get("industryDisp"))
+                    break
+        except Exception:
+            pass
+    for key, fast_keys in (("marketCap", ("marketCap", "market_cap")), ("currency", ("currency",))):
+        if is_missing(info.get(key)):  # 3) fast_info: market cap and trading currency
+            try:
+                fi = t.fast_info
+                for fk in fast_keys:
+                    try:
+                        val = fi[fk]
+                    except Exception:
+                        continue
+                    if not is_missing(val):
+                        info[key] = val
+                        break
+            except Exception:
+                pass
+    return {k: v for k, v in info.items() if not is_missing(v)}
 
 
 def _clean_statement(df, max_cols: int = MAX_YEARS) -> pd.DataFrame:
@@ -107,28 +149,50 @@ def _clean_statement(df, max_cols: int = MAX_YEARS) -> pd.DataFrame:
     return df.iloc[:, :max_cols]
 
 
-@st.cache_data(ttl=3600, show_spinner=False)  # re-use results for 1 hour: faster + kinder to Yahoo
+def _clean_ticker(ticker) -> str:
+    return (ticker or "").strip().upper().replace(" ", "")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)  # kept for 1 hour: faster + kinder to Yahoo. Failures are NOT kept.
+def _cached_statements(ticker: str):
+    inc, bal, cf, errors = _download_statements(ticker)
+    frames = (_clean_statement(inc), _clean_statement(bal), _clean_statement(cf))
+    if all(f.empty for f in frames):
+        raise _NotReady(bool(errors))  # raising = not cached, so the next click retries
+    return frames
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _cached_info(ticker: str) -> dict:
+    info = _download_info(ticker)
+    if not (info.get("longName") or info.get("shortName") or info.get("sector")):
+        raise _NotReady(False)  # nothing useful: don't cache the failure
+    return info
+
+
 def fetch_company(ticker: str) -> CompanyData:
     """Download and clean everything for one ticker. Never raises."""
-    ticker = (ticker or "").strip().upper().replace(" ", "")
+    ticker = _clean_ticker(ticker)
     if not TICKER_PATTERN.match(ticker):
         return CompanyData(ticker, error=(
             f"'{ticker}' doesn't look like a ticker symbol. Try something like AAPL (US) or D05.SI (Singapore)."))
     try:
-        info, inc, bal, cf, errors = _download(ticker)
-    except Exception as exc:  # absolute last safety net
-        return CompanyData(ticker, error=f"Something went wrong while fetching data: {exc}")
-
-    income, balance, cashflow = _clean_statement(inc), _clean_statement(bal), _clean_statement(cf)
-    if income.empty and balance.empty and cashflow.empty:
-        if errors:
+        income, balance, cashflow = _cached_statements(ticker)
+    except _NotReady as exc:
+        if exc.args and exc.args[0]:
             msg = ("Could not reach Yahoo Finance (network problem or too many requests). "
                    "Please check your internet connection and try again in a minute.")
         else:
             msg = (f"No financial statements found for '{ticker}'. Check the spelling. "
                    "Singapore stocks need the '.SI' ending (e.g. D05.SI), and some very new or "
                    "small companies have no data on Yahoo Finance.")
-        return CompanyData(ticker, info=info, error=msg)
+        return CompanyData(ticker, error=msg)
+    except Exception as exc:  # absolute last safety net
+        return CompanyData(ticker, error=f"Something went wrong while fetching data: {exc}")
+    try:
+        info = _cached_info(ticker)
+    except Exception:  # details unavailable right now: carry on with statements only
+        info = {}
     return CompanyData(ticker, info, income, balance, cashflow)
 
 
@@ -258,19 +322,27 @@ def _download_quarterly(ticker: str):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def _cached_quarterly(ticker: str):
+    inc, bal, cf, errors = _download_quarterly(ticker)
+    frames = (_clean_statement(inc, MAX_QUARTERS), _clean_statement(bal, MAX_QUARTERS),
+              _clean_statement(cf, MAX_QUARTERS))
+    if frames[0].empty and frames[2].empty:
+        raise _NotReady(bool(errors))  # failures are not cached
+    return frames
+
+
 def fetch_quarterly(ticker: str) -> QuarterlyData:
     """Download quarterly statements. Never raises; sets .error with a friendly message instead."""
-    ticker = (ticker or "").strip().upper().replace(" ", "")
+    ticker = _clean_ticker(ticker)
     try:
-        inc, bal, cf, errors = _download_quarterly(ticker)
+        inc, bal, cf = _cached_quarterly(ticker)
+    except _NotReady as exc:
+        return QuarterlyData(ticker, error=(
+            "Could not reach Yahoo Finance for quarterly data. Try again in a minute." if exc.args and exc.args[0]
+            else "Yahoo Finance has no quarterly statements for this company."))
     except Exception as exc:
         return QuarterlyData(ticker, error=f"Could not fetch quarterly data: {exc}")
-    q = QuarterlyData(ticker, _clean_statement(inc, MAX_QUARTERS), _clean_statement(bal, MAX_QUARTERS),
-                      _clean_statement(cf, MAX_QUARTERS))
-    if q.income.empty and q.cashflow.empty:
-        q.error = ("Yahoo Finance has no quarterly statements for this company." if not errors
-                   else "Could not reach Yahoo Finance for quarterly data. Try again in a minute.")
-    return q
+    return QuarterlyData(ticker, inc, bal, cf)
 
 
 def standardise_quarterly(q: QuarterlyData) -> pd.DataFrame:

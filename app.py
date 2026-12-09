@@ -95,7 +95,12 @@ def ratio_card(key: str, year, a=None):
 # ==========================================================================
 def tab_overview():
     d = A.data
-    st.subheader(f"{d.name} ({d.ticker})")
+    st.subheader(d.name if d.name == d.ticker else f"{d.name} ({d.ticker})")
+    if d.info_missing:
+        st.info("Yahoo Finance would not share this company's details (name, sector, market cap) right now. "
+                "This often happens on shared servers that make many requests. The financial statements and all "
+                "scores still work, but the Altman Z-score needs market cap and is skipped. Click the ticker again "
+                "or wait a minute and retry.", icon="ℹ️")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Sector", d.sector, help="The broad part of the economy the company works in.")
     c2.metric("Reporting currency", d.currency, help="Currency the financial statements are in.")
