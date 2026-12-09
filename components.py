@@ -18,7 +18,7 @@ COLORS = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: "#94A3B8"}
 GLOW = {GREEN: "rgba(74,222,128,.35)", AMBER: "rgba(251,191,36,.35)", RED: "rgba(248,113,113,.35)", NA: "rgba(148,163,184,.2)"}
 # Neutral brand colours (never used to mean good/bad)
 VIOLET, CYAN, PINK = "#A78BFA", "#67E8F9", "#E879F9"
-BG, PANEL, BORDER, MUTED = "#0A0F1F", "#121A33", "#243055", "#9CA3AF"
+BG, PANEL, BORDER, MUTED = "#070B18", "#16204A", "#3B4A7A", "#CBD5E1"
 
 CSS = f"""
 <style>
@@ -62,7 +62,7 @@ a {{ color:{CYAN}; }}
          justify-content:center; font-weight:700; font-size:0.85rem; text-align:center; }}
 .snap .title {{ font-weight:700; color:#fff; font-size:1.05rem; }}
 .snap .reason {{ color:{MUTED}; font-size:0.86rem; margin-top:6px; line-height:1.45; }}
-.item {{ border-left:5px solid #94A3B8; padding:8px 12px; margin:6px 0; background:{PANEL}; border-radius:8px; color:#E5E7EB; }}
+.item {{ border-left:5px solid #94A3B8; padding:8px 12px; margin:6px 0; background:{PANEL}; border-radius:8px; color:#F8FAFC; }}
 .learn {{ background:linear-gradient(90deg,#1E1B4B,#0C4A6E); border:1px solid #2B3A6B; border-radius:18px; padding:16px 20px; margin:14px 0; color:#C7D2FE; }}
 
 /* ---------- inputs & misc ---------- */
@@ -104,10 +104,40 @@ a {{ color:{CYAN}; }}
 .score .num span {{ font-size:1rem; color:{MUTED}; font-weight:500; }}
 .muted {{ color:{MUTED}; font-size:0.85rem; }}
 table.h2h {{ width:100%; border-collapse:collapse; font-size:0.92rem; }}
-table.h2h th, table.h2h td {{ padding:9px 12px; text-align:left; border-bottom:1px solid {BORDER}; color:#E5E7EB; }}
+table.h2h th, table.h2h td {{ padding:9px 12px; text-align:left; border-bottom:1px solid {BORDER}; color:#F8FAFC; }}
 table.h2h th {{ color:{MUTED}; font-weight:500; }}
 table.h2h td.win {{ background:rgba(103,232,249,.10); color:#fff; font-weight:700; }}
 .dot {{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; }}
+/* ---------- high contrast, bigger text, full-width bars ---------- */
+html {{ font-size: 112.5%; }}
+.stApp, .stApp p, .stApp li, .stApp label, .stApp span {{ color:#F8FAFC; }}
+.stApp [data-testid="stCaptionContainer"], .stApp .stCaption {{ color:{MUTED}; }}
+.block-container {{ max-width: 1560px; padding-left: 3.5rem; padding-right: 3.5rem; }}
+header[data-testid="stHeader"] {{ height:4.6rem; background:#0B1330; border-bottom:2px solid {BORDER}; box-shadow:0 4px 24px rgba(0,0,0,.45); }}
+[data-testid="stToolbar"] {{ height:4.6rem; width:100%; padding:0 1.5rem; }}
+nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5rem; }}
+[data-testid="stTopNavSection"] {{ font-size:1.15rem; font-weight:700; color:#fff; padding:0.7rem 1.4rem; border-radius:12px; }}
+[data-testid="stTopNavSection"] * {{ font-size:1.15rem; font-weight:700; color:#fff; }}
+[data-testid="stTopNavSection"]:hover {{ background:rgba(103,232,249,.16); }}
+[data-testid="stTopNavLink"] {{ font-size:1.1rem; font-weight:600; }}
+[data-testid="stSidebar"] {{ min-width:340px; width:340px !important; background:#0B1330; border-right:2px solid {BORDER}; box-shadow:4px 0 24px rgba(0,0,0,.4); }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ padding:0.55rem 0.9rem; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] * {{ font-size:1.1rem; font-weight:600; color:#fff; }}
+.menu-h {{ color:{CYAN}; font-size:0.85rem; margin:1.4rem 4px 0.3rem; }}
+.co-name {{ font-size:1.4rem; margin-bottom:0.4rem; }} .co-sub {{ color:{MUTED}; font-size:1rem; }}
+.card, .snap, .feat, .score, [data-testid="stMetric"], [data-testid="stExpander"] {{ border:1.5px solid {BORDER}; }}
+.card .label, .card .note, .snap .reason, .feat-d, .muted {{ color:{MUTED}; }}
+.card .value {{ font-size:2rem; }}
+.ptitle {{ font-size:2.6rem; }} .psub {{ font-size:1.15rem; color:{MUTED}; }}
+.hero-title {{ font-size:3.4rem; }} .tagline {{ font-size:1.25rem; color:{MUTED}; }}
+.stTextInput input {{ border:2px solid #4B5E9A; font-size:1.05rem; }}
+.stButton > button {{ border:1.5px solid #4B5E9A; color:#fff; font-weight:600; }}
+.stTabs [role="tab"] {{ color:#F8FAFC; }}
+table.h2h th, table.h2h td {{ border-bottom:1px solid {BORDER}; }}
+.stFormSubmitButton > button, .stFormSubmitButton > button * {{ color:{BG} !important; font-weight:700; }}
+.stTabs [role="tab"][aria-selected="true"], .stTabs [role="tab"][aria-selected="true"] * {{ color:{BG} !important; }}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap:0.2rem; }}
+.badge, .pill {{ color:{BG} !important; }}
 </style>
 """
 

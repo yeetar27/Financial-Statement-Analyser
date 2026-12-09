@@ -21,9 +21,9 @@ STATUS_COLOR = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: GREY}
 def _base(fig, height=300, title=None):
     fig.update_layout(template="plotly_dark", height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=80 if title else 70, b=10),
                       title=dict(text=title, font=dict(size=14), y=0.97, yanchor="top") if title else None,
-                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif", color="#E5E7EB"))
-    fig.update_xaxes(gridcolor="#1F2A4D")
-    fig.update_yaxes(gridcolor="#1F2A4D")
+                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif", color="#F8FAFC"))
+    fig.update_xaxes(gridcolor="#33406B")
+    fig.update_yaxes(gridcolor="#33406B")
     return fig
 
 
