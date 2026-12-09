@@ -1,0 +1,11 @@
+# Dark neon theme. Keep this file in the repo (folder name must be exactly ".streamlit").
+[theme]
+base = "dark"
+primaryColor = "#A78BFA"
+backgroundColor = "#0A0F1F"
+secondaryBackgroundColor = "#121A33"
+textColor = "#E5E7EB"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
