@@ -43,18 +43,15 @@ def link(key: str, label: str | None = None, **kw):
 
 def ticker_form(prefix: str, goto: str | None = None, big: bool = False):
     """Ticker box + Analyse button. Keeps the ticker when you move between pages."""
-    box, last = f"tbox_{prefix}", f"_last_{prefix}"
-    if st.session_state.get(last) != ticker():  # ticker changed elsewhere (example button, other page)
-        st.session_state[box] = ticker()
-        st.session_state[last] = ticker()
+    # No fixed key: the box always starts from the current ticker, on every page, and refreshes when it changes.
     with st.form(f"tf_{prefix}", border=False):
         if big:
             c_in, c_go = st.columns([5, 1], vertical_alignment="bottom")
-            val = c_in.text_input("Ticker symbol", key=box, placeholder="e.g. AAPL or D05.SI",
+            val = c_in.text_input("Ticker symbol", value=ticker(), placeholder="e.g. AAPL or D05.SI",
                                   help="US: AAPL, MSFT. Singapore: add .SI (e.g. D05.SI for DBS).")
             go = c_go.form_submit_button("Analyse", width="stretch")
         else:
-            val = st.text_input("Ticker symbol", key=box, help="US: AAPL. Singapore: add .SI (e.g. D05.SI).")
+            val = st.text_input("Ticker symbol", value=ticker(), help="US: AAPL. Singapore: add .SI (e.g. D05.SI).")
             go = st.form_submit_button("Analyse", width="stretch")
     if go:
         set_ticker(val)
@@ -128,6 +125,11 @@ def get_analysis():
 
 def side_menu(current: str, A=None):
     with st.sidebar:
+        if current in PAGES:  # highlight the page you are on in a clearly different colour from the hover effect
+            path = PAGES[current].url_path
+            sel = f'[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href$="{path}"]'
+            st.markdown(f"<style>{sel}, {sel}:hover {{ background:linear-gradient(90deg,#22D3EE,#A78BFA) !important; }}"
+                        f"{sel} * {{ color:#070B18 !important; font-weight:700 !important; }}</style>", unsafe_allow_html=True)
         if A is not None and not A.error:
             d = A.data
             st.markdown(f'<div class="co-card"><div class="co-name">{html.escape(d.name)}</div>'

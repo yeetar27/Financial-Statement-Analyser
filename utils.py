@@ -128,3 +128,30 @@ def fmt_money(v, currency: str = "") -> str:
         if a >= size:
             return f"{currency} {v / size:,.2f}{suffix}".strip()
     return f"{currency} {v:,.0f}".strip()
+
+
+_SMALL = {"a", "an", "the", "and", "or", "of", "in", "on", "to", "for", "by", "at", "as", "vs", "vs.", "per", "than", "from", "with"}
+
+
+def title_case(text: str) -> str:
+    """Professional Title Case for headings: 'cash conversion (CFO ÷ net income)' -> 'Cash Conversion (CFO ÷ Net Income)'.
+    Keeps acronyms (ROE, CFO), small words (of, to, vs) and anything with digits as they are."""
+    if not text:
+        return text
+
+    def fix(word: str, first: bool) -> str:
+        core = word.strip("()[]:,;'\"")
+        if not core or any(c.isdigit() for c in core) or any(c.isupper() for c in core[1:]):
+            return word
+        if "-" in core:  # hyphen compounds: Debt-to-Equity, Cut-Off
+            parts = core.split("-")
+            new = "-".join(p if (p.lower() in _SMALL and i) else p[:1].upper() + p[1:] for i, p in enumerate(parts))
+            return word.replace(core, new)
+        if core.lower() in _SMALL and not first:
+            return word
+        return word.replace(core, core[:1].upper() + core[1:], 1)
+
+    out = []
+    for i, w in enumerate(text.split(" ")):
+        out.append(fix(w, i == 0))
+    return " ".join(out)

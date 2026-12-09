@@ -11,7 +11,7 @@ from __future__ import annotations
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-from utils import AMBER, GREEN, NA, RED, fmt_value, is_missing
+from utils import AMBER, GREEN, NA, RED, is_missing, title_case
 
 NAVY, LIGHT_BLUE, GREY = "#A78BFA", "#67E8F9", "#94A3B8"  # neutral series: violet / cyan (names kept for old code)
 STATUS_COLOR = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: GREY}
@@ -22,7 +22,22 @@ def _base(fig, height=300, title=None):
                       title=dict(text=title, font=dict(size=14), y=0.97, yanchor="top") if title else None,
                       legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif", color="#F8FAFC"))
     fig.update_xaxes(gridcolor="#33406B")
-    fig.update_yaxes(gridcolor="#33406B")
+    fig.update_yaxes(gridcolor="#33406B", hoverformat=",.6~g")
+    # Readable hover boxes: solid dark box, cyan border, big white text
+    fig.update_layout(hovermode="x unified", hoverlabel=dict(bgcolor="#0B1330", bordercolor="#67E8F9", namelength=-1,
+                                                              font=dict(color="#FFFFFF", size=15)))
+    # Professional capitalisation for every chart title, legend entry, subplot title and axis title
+    if fig.layout.title and fig.layout.title.text:
+        fig.layout.title.text = title_case(fig.layout.title.text)
+    for tr in fig.data:
+        if tr.name:
+            tr.name = title_case(tr.name)
+    for an in fig.layout.annotations:  # subplot titles are annotations anchored to the paper
+        if an.text and an.yref == "paper":
+            an.text = title_case(an.text)
+    for key in fig.layout:
+        if key.startswith(("xaxis", "yaxis")) and fig.layout[key].title and fig.layout[key].title.text:
+            fig.layout[key].title.text = title_case(fig.layout[key].title.text)
     return fig
 
 

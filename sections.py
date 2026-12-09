@@ -19,7 +19,7 @@ from analysis import analyse, latest_numbers
 from content import (EXPLAIN, GENERAL_LIMITATIONS, GLOSSARY, METHOD_OTHER, STATEMENT_EXPLAIN,
                      explain_md, tooltip)
 from data import fetch_quarterly, statement_for_display
-from utils import AMBER, GREEN, NA, RED, STATUS_EMOJI, fmt_money, fmt_value, get, is_missing
+from utils import AMBER, GREEN, NA, RED, STATUS_EMOJI, fmt_money, fmt_value, is_missing, title_case
 
 A = None  # set by shell.company_page() before each page is drawn
 
@@ -75,7 +75,7 @@ def tab_overview():
                    "ratios are **not suitable** and are shown for reference only.", icon="🏦")
 
     if d.description:
-        st.markdown("### About the company")
+        st.markdown("### About the Company")
         st.write(d.description[:600] + ("..." if len(d.description) > 600 else ""))
         if len(d.description) > 600:
             with st.expander("Read the full description"):
@@ -88,7 +88,7 @@ def tab_overview():
 def tab_statements():
     st.caption(f"Figures in millions of {A.data.currency}, latest year first. "
                "Per-share and share-count rows are not converted. Empty cells show N/A.")
-    sub = st.tabs(["Income statement", "Balance sheet", "Cash flow"])
+    sub = st.tabs(["Income Statement", "Balance Sheet", "Cash Flow"])
     for tab, key, df in zip(sub, ("income", "balance", "cashflow"), (A.data.income, A.data.balance, A.data.cashflow)):
         with tab:
             with st.expander("❓ What is this?", expanded=False):
@@ -107,7 +107,7 @@ def tab_ratios():
     st.caption(f"Cards show the latest year ({A.year}). Charts show the trend. Colours are rules of thumb "
                "that vary by industry (see Methodology).")
     for group in rt.GROUPS:
-        st.markdown(f"### {group}")
+        st.markdown(f"### {title_case(group)}")
         keys = [k for k, s in rt.RATIOS.items() if s["group"] == group]
         cols = st.columns(2)
         for i, key in enumerate(keys):
@@ -123,24 +123,27 @@ def tab_ratios():
 
 
 def tab_dupont():
-    st.markdown("### 🧩 DuPont breakdown: WHY is ROE what it is?")
-    st.caption("ROE = net margin × asset turnover × equity multiplier. Same ROE can come from very different sources.")
+    st.markdown("**Return on Equity (ROE) = Net Margin × Asset Turnover × Equity Multiplier**")
+    st.caption("Two companies can earn the same ROE for different reasons: they keep more profit from each sale, they use "
+               "their assets harder, or they borrow more. This page shows which of the three is behind the number.")
     yrs = list(A.fin.index)
     dp = {yrs_: A.dupont[yrs_] for yrs_ in yrs}
     st.markdown(rt.dupont_insight(A.fin))
     cols = st.columns(4)
-    spec = [("margin", "Net margin", "pct"), ("turnover", "Asset turnover", "x"),
-            ("leverage", "Equity multiplier", "x"), ("roe", "= ROE", "pct")]
-    for col, (k, label, unit) in zip(cols, spec):
+    spec = [("margin", "Net Margin", "pct", "Profit kept from each $1 of sales"),
+            ("turnover", "Asset Turnover", "x", "Sales earned from each $1 of assets"),
+            ("leverage", "Equity Multiplier", "x", "Assets funded per $1 of owners' money"),
+            ("roe", "Return on Equity", "pct", "Net income ÷ owners' equity")]
+    for col, (k, label, unit, blurb) in zip(cols, spec):
         with col:
             vals = [dp[y_][k].value if dp[y_][k].ok else float("nan") for y_ in yrs]
             m_latest = dp[A.year][k]
             ui.card(label, fmt_value(m_latest.value, unit) if m_latest.ok else "N/A", NA,
-                    "", "" if m_latest.ok else m_latest.note)
+                    "", blurb if m_latest.ok else m_latest.note)
             fig = charts.trend_line(yrs, vals, unit, height=180)
             if fig is not None:
                 st.plotly_chart(fig, width="stretch", key=f"dupont_{k}")
-    ui.explain("dupont", "Explain the DuPont breakdown simply")
+    ui.explain("dupont", "Explain the DuPont Breakdown Simply")
 
 
 # ==========================================================================
@@ -148,8 +151,8 @@ def tab_dupont():
 # ==========================================================================
 def tab_cashflow():
     y, fin = A.year, A.fin
-    st.markdown("**Free cash flow (FCF)** is the cash left after the company pays for the equipment and buildings it needs. "
-                "It is the cash that could actually go to shareholders or debt repayment.")
+    st.markdown("**Free Cash Flow (FCF)** equals operating cash flow minus capital spending (capex), the money spent on "
+                "equipment and buildings. It is the cash that could go to shareholders or repay debt.")
     fig = charts.fcf_chart(list(fin.index), list(fin["op_cash_flow"]), list(fin["capex"]),
                            list(fin["free_cash_flow"]), A.data.currency)
     st.plotly_chart(fig, width="stretch", key="fcf_chart")
@@ -178,7 +181,7 @@ def tab_cashflow():
 # Tab: Quarterly & TTM
 # ==========================================================================
 def tab_quarterly():
-    st.markdown("**TTM (trailing twelve months)** adds up the latest 4 quarters, so it is more up to date than the last annual report.")
+    st.markdown("**TTM** stands for trailing twelve months: the latest four quarters added together.")
     with st.spinner("Fetching quarterly statements..."):
         q = quarterly.analyse_quarterly(fetch_quarterly(A.data.ticker))
     if q.error:
@@ -192,7 +195,7 @@ def tab_quarterly():
         with cols[i % 2]:
             ui.card(name, fmt_value(m.value, unit) if m.ok else "N/A", status if m.ok else NA, tooltip("ttm"),
                     "" if m.ok else m.note)
-    st.markdown("**Latest quarter vs the same quarter a year ago**")
+    st.markdown("**Latest Quarter vs the Same Quarter a Year Ago**")
     c1, c2 = st.columns(2)
     for col, (label, m) in zip((c1, c2), q.yoy.items()):
         with col:
@@ -211,15 +214,14 @@ def tab_quarterly():
 # ==========================================================================
 def tab_quality():
     y = A.year
-    st.markdown("**The big question:** is the profit backed by real cash? Profit is partly accounting opinion; "
-                "cash is a fact. When the two drift apart, look closer.")
+    st.markdown("Profit is partly accounting opinion, while cash is a fact. When the two drift apart, look closer.")
 
     fin = A.fin
     fig = charts.ni_vs_cfo(list(fin.index), list(fin["net_income"]), list(fin["op_cash_flow"]), A.data.currency)
     st.plotly_chart(fig, width="stretch", key="ni_cfo")
     st.caption("Bottom chart: red bar = profit is bigger than cash (worth a question); green bar = cash is at least as big as profit.")
 
-    st.markdown("### Cash conversion & accruals")
+    st.markdown("### Cash Conversion and Accruals")
     c1, c2 = st.columns(2)
     cc, acc = A.cash_conv[y], A.accruals[y]
     with c1:
@@ -245,14 +247,14 @@ def tab_quality():
         }).sort_index(ascending=False)
         ui.styled_table(hist, 2)
 
-    st.markdown(f"### Red-flag checks (latest year: {y})")
+    st.markdown(f"### Red-Flag Checks (Latest Year: {y})")
     for c in A.checks:
         ui.item(c.status, f"{c.name} {c.detail}")
         ui.explain(c.key, f"Why this check matters")
 
     # ----- Beneish -----
     b = A.beneish
-    st.markdown("### Beneish M-score")
+    st.markdown("### Beneish M-Score")
     st.warning("The M-score is a **statistical indicator, not proof of manipulation**. Many honest companies "
                "(fast growers, acquirers) score badly. It also **does not suit banks and insurers**.", icon="⚠️")
     if A.is_financial:
@@ -279,7 +281,7 @@ def tab_quality():
         if fig is not None:
             st.plotly_chart(fig, width="stretch", key="mscore_hist")
 
-    st.markdown("**The 8 components** (each compares this year with last year; 1.0 means 'no change'):")
+    st.markdown("**The 8 Components** (each compares this year with last year; 1.0 means 'no change'):")
     if b.neutral:
         st.caption("Missing inputs for: " + ", ".join(b.neutral) +
                    ". A neutral value (1.0) was used for these so the rest of the score could be shown.")
@@ -301,7 +303,7 @@ def tab_quality():
 def tab_health():
     # ---------- Piotroski ----------
     p = A.piotroski
-    st.markdown("### Piotroski F-score (0 to 9)")
+    st.markdown("### Piotroski F-Score (0 to 9)")
     ui.explain("piotroski", "What is the Piotroski F-score?")
     c1, c2 = st.columns([1, 2])
     with c1:
@@ -327,7 +329,7 @@ def tab_health():
 
     # ---------- Altman ----------
     z = A.altman
-    st.markdown("### Altman Z-score")
+    st.markdown("### Altman Z-Score")
     st.warning("The Z-score was built for listed manufacturers. It is **not suitable for banks, insurers and other "
                "financial companies**, and less reliable for software/service firms.", icon="⚠️")
     ui.explain("altman", "What is the Altman Z-score?")
@@ -346,7 +348,7 @@ def tab_health():
     import pandas as pd
     rows = [{"Ratio": n, "Value": v, "Weight": w, "Contribution": v * w} for n, (v, w) in z.parts.items()]
     df = pd.DataFrame(rows).set_index("Ratio")
-    st.markdown("**How the score is built** (contribution = value × weight; they add up to Z):")
+    st.markdown("**How the Score Is Built** (contribution = value × weight; the contributions add up to Z):")
     ui.styled_table(df, 3)
     st.caption("Market value of equity uses today's market cap against the latest annual balance sheet.")
 
@@ -355,17 +357,16 @@ def tab_health():
 # Tab 6: Summary & red flags (+ optional AI)
 # ==========================================================================
 def summary_block():
-    st.markdown("### 🚩 Strengths and warning signs")
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("#### 💪 Strengths")
+        st.markdown("### 💪 Strengths")
         if A.strengths:
             for s in A.strengths:
                 ui.item(GREEN, s)
         else:
             st.caption("No clear strengths were detected with the available data.")
     with c2:
-        st.markdown("#### 🚩 Warning signs")
+        st.markdown("### 🚩 Warning Signs")
         if A.warnings:
             for status, s in A.warnings:
                 ui.item(status, s)
@@ -378,7 +379,7 @@ def summary_block():
     if ai_summary.get_api_key() is None:
         return
     st.divider()
-    st.markdown("### 🤖 AI analyst summary")
+    st.markdown("### 🤖 AI Analyst Summary")
     key_present = True
     state_key = f"ai_{A.data.ticker}"
     if st.button("Generate plain-English analyst summary", disabled=not key_present):
@@ -405,8 +406,7 @@ def _parse_tickers(text: str):
 
 
 def compare_vs_peers():
-    st.caption("Is this company better or worse than similar companies? 'Good' depends on the industry, "
-               "so we compare with the median of up to 5 peers.")
+    st.caption("What counts as good depends on the industry, so we compare with the median of up to five peers.")
     suggested = peers.suggest_peers(A.data.info, A.data.ticker)
     text = st.text_input("Peer tickers (edit freely, max 5)", value=", ".join(suggested), key=f"peers_{A.data.ticker}",
                          help="Suggested from the company's sector. Replace with companies you consider comparable.")
@@ -427,7 +427,7 @@ def compare_vs_peers():
         status, text_v = r.verdict
         unit = r.unit
         digits = 1 if unit == "pct" else 2
-        shown.append({"Metric": r.label, "This company": fmt_value(r.company, unit, digits),
+        shown.append({"Metric": title_case(r.label), "This company": fmt_value(r.company, unit, digits),
                       "Peer median": fmt_value(r.median, unit, digits), "Peers with data": r.n,
                       "Verdict": f"{STATUS_EMOJI[status]} {text_v}"})
     st.dataframe(__import__("pandas").DataFrame(shown).set_index("Metric"), width="stretch", height=36 * (len(shown) + 1))
@@ -452,7 +452,7 @@ def _parse_tickers_n(text: str, n: int):
 
 
 def compare_side_by_side():
-    st.caption("Compare up to 3 companies. Ratios have no units, so they can be compared across currencies.")
+    st.caption("Ratios have no units, so they can be compared across currencies.")
     default = f"{A.data.ticker}, " + ("AAPL" if A.data.ticker == "MSFT" else "MSFT")
     text = st.text_input("Tickers (2 to 3, separated by commas)", value=default, key=f"cmp_{A.data.ticker}")
     tickers = _parse_tickers(text)
@@ -478,14 +478,14 @@ def compare_side_by_side():
         col = {}
         for lab in labels:
             v, unit, status = d[lab]
-            col[lab] = f"{STATUS_EMOJI[status]} {fmt_value(v, unit, 1 if unit == 'pct' else 2)}"
+            col[title_case(lab)] = f"{STATUS_EMOJI[status]} {fmt_value(v, unit, 1 if unit == 'pct' else 2)}"
         table[f"{t} ({results[t].year})"] = col
     st.dataframe(__import__("pandas").DataFrame(table), width="stretch", height=36 * (len(labels) + 1))
     st.caption("🟢 good · 🟠 caution · 🔴 warning · ⚪ N/A or not suitable. Compared on each company's latest fiscal year.")
     if any(r.is_financial for r in results.values()) and not all(r.is_financial for r in results.values()):
         st.warning("You are comparing a financial company with a non-financial one. Their ratios are not directly comparable.")
 
-    metric = st.selectbox("Chart this metric", labels, index=labels.index("Cash conversion"))
+    metric = st.selectbox("Chart This Metric", labels, index=labels.index("Cash conversion"), format_func=title_case)
     vals, stats, texts = [], [], []
     for t in results:
         v, unit, status = nums[t][metric]
@@ -503,31 +503,43 @@ def compare_side_by_side():
 # Tab 8: Methodology
 # ==========================================================================
 def glossary_block():
-    q = st.text_input("Search a term", key="gloss_q", placeholder="e.g. equity").strip().lower()
-    shown = 0
-    for term, meaning in GLOSSARY.items():
-        if q in term.lower() or q in meaning.lower():
-            st.markdown(f"**{term}**: {meaning}")
-            shown += 1
-    if not shown:
-        st.caption("No match. Try another word.")
+    """Searchable A-Z table: Term | Where it belongs | Plain-English meaning."""
+    import html as _h
+
+    from content import GLOSSARY_CATEGORY
+    cats = ["All"] + sorted(set(GLOSSARY_CATEGORY.values()))
+    c1, c2 = st.columns([3, 2])
+    q = c1.text_input("Search a Term or Meaning", key="gloss_q", placeholder="e.g. equity, cash, debt").strip().lower()
+    cat = c2.selectbox("Show", cats, key="gloss_cat", format_func=lambda x: "All Categories" if x == "All" else x)
+    rows = []
+    for term in sorted(GLOSSARY, key=str.lower):
+        meaning, tag = GLOSSARY[term], GLOSSARY_CATEGORY.get(term, "Analysis")
+        if (q and q not in term.lower() and q not in meaning.lower()) or (cat != "All" and tag != cat):
+            continue
+        rows.append(f'<tr><td class="g-term">{_h.escape(title_case(term))}</td>'
+                    f'<td><span class="g-tag">{_h.escape(tag)}</span></td><td class="g-mean">{_h.escape(meaning)}</td></tr>')
+    st.caption(f"{len(rows)} of {len(GLOSSARY)} terms shown, A to Z.")
+    if not rows:
+        st.info("No match. Try another word or choose All Categories.")
+        return
+    st.markdown('<table class="gloss"><thead><tr><th>Term</th><th>Category</th><th>What It Means</th></tr></thead><tbody>'
+                + "".join(rows) + "</tbody></table>", unsafe_allow_html=True)
 
 
 def tab_methodology():
-    st.markdown("Every formula in this app, what it means, how it is coloured, where the data comes from and what its limits are.")
-    st.markdown("### ⚠️ General limitations")
+    st.markdown("### ⚠️ General Limitations")
     for line in GENERAL_LIMITATIONS:
         st.markdown(f"- {line}")
     st.markdown("### Ratios")
     for key, spec in rt.RATIOS.items():
-        with st.expander(f"{spec['label']}  ·  {spec['group']}"):
+        with st.expander(f"{title_case(spec['label'])}  ·  {spec['group']}"):
             st.markdown(f"**Formula:** {spec['formula']}")
             st.markdown(explain_md(key))
             st.markdown(f"**Thresholds (rules of thumb):** {spec['thresholds']}")
             st.markdown("**Data source:** Yahoo Finance annual statements via `yfinance`.")
             st.markdown("**Limitations:** thresholds differ by industry; one year of data can be unusual; "
                         "missing line items produce N/A.")
-    st.markdown("### Earnings quality, scores and badges")
+    st.markdown("### Earnings Quality, Scores and Badges")
     for m in METHOD_OTHER:
         with st.expander(m["name"]):
             st.markdown(f"**Formula:** {m['formula']}")
@@ -535,7 +547,7 @@ def tab_methodology():
             st.markdown(f"**Thresholds:** {m['thresholds']}")
             st.markdown("**Data source:** Yahoo Finance annual statements via `yfinance`.")
             st.markdown(f"**Limitations:** {m['limits']}")
-    st.markdown("### The 8 Beneish components")
+    st.markdown("### The 8 Beneish Components")
     for k in quality.BENEISH_COMPONENTS:
         with st.expander(k):
             st.markdown(explain_md(k))
@@ -561,8 +573,7 @@ def compare_two(default_a: str, default_b: str = "MSFT"):
 
     import pandas as pd
     pair = st.session_state.get("h2h_pair") or (default_a, default_b if default_a != default_b else "AAPL")
-    st.caption("Pick two companies. In each row the better number is highlighted. "
-               "Lower is better for debt, accruals and the M-score.")
+    st.caption("Enter two tickers and press Compare. Lower is better for debt, accruals and the M-score.")
     with st.form("h2h_form", border=False):
         c1, cv, c2, c3 = st.columns([4, 1, 4, 2], vertical_alignment="bottom")
         ta = c1.text_input("Stock 1", value=pair[0])
@@ -600,7 +611,7 @@ def compare_two(default_a: str, default_b: str = "MSFT"):
             txt = "N/A" if v is None or is_missing(v) else fmt_value(v, ua, d)
             dot = f'<span class="dot" style="background:{ui.COLORS[st_]}"></span>'
             return f'<td class="{"win" if win else ""}">{dot}{_h.escape(txt)}{" ✓" if win else ""}</td>'
-        rows.append(f"<tr><td>{_h.escape(label)}</td>{cell(va, sa, w == 'a')}{cell(vb, sb, w == 'b')}</tr>")
+        rows.append(f"<tr><td>{_h.escape(title_case(label))}</td>{cell(va, sa, w == 'a')}{cell(vb, sb, w == 'b')}</tr>")
     lead = ta if wa > wb else tb if wb > wa else None
     c1, c2 = st.columns(2)
     for col, t, n, r, mine in ((c1, ta, wa, ra, lead == ta), (c2, tb, wb, rb, lead == tb)):

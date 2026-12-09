@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 from content import explain_md
-from utils import AMBER, GREEN, NA, RED, STATUS_TEXT
+from utils import AMBER, GREEN, NA, RED, STATUS_TEXT, title_case
 
 # Status colours: ONLY ever mean good / caution / bad / not-rated.
 COLORS = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: "#94A3B8"}
@@ -84,7 +84,7 @@ a {{ color:{CYAN}; }}
 .co-sub {{ color:{MUTED}; font-size:0.82rem; }}
 .menu-h {{ color:#6B7280; font-weight:600; font-size:0.7rem; letter-spacing:.08em; margin:16px 4px 4px; }}
 [data-testid="stPageLink-NavLink"] {{ border-radius:10px; }}
-[data-testid="stPageLink-NavLink"]:hover {{ background:rgba(167,139,250,.14); }}
+[data-testid="stPageLink-NavLink"]:hover {{ background:rgba(167,139,250,.22); outline:1px solid #4B5E9A; }}
 [data-testid="stPageLink-NavLink"][aria-current="page"] {{ background:linear-gradient(90deg,#22D3EE,{VIOLET}); }}
 [data-testid="stPageLink-NavLink"][aria-current="page"] * {{ color:{BG} !important; font-weight:700; }}
 .hero-pill {{ display:inline-block; border:1px solid #2B3A6B; border-radius:999px; padding:5px 14px; color:{CYAN}; font-size:0.82rem; margin-top:30px; }}
@@ -123,7 +123,7 @@ nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5
 [data-testid="stSidebar"] {{ background:#0B1330; }}
 [data-testid="stSidebar"][data-collapsed="false"] {{ min-width:340px; width:340px !important; border-right:2px solid {BORDER}; box-shadow:4px 0 24px rgba(0,0,0,.4); }}
 [data-testid="stSidebar"][data-collapsed="true"] {{ min-width:0 !important; width:0 !important; max-width:0 !important; border:0; box-shadow:none; overflow:hidden; }}
-[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ padding:0.55rem 0.9rem; }}
+[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {{ padding:0.4rem 0.9rem; margin:0; min-height:0; line-height:1.3; }}
 [data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] * {{ font-size:1.1rem; font-weight:600; color:#fff; }}
 .menu-h {{ color:{CYAN}; font-size:0.85rem; margin:1.4rem 4px 0.6rem; }}
 .co-name {{ font-size:1.4rem; margin-bottom:0.4rem; }} .co-sub {{ color:{MUTED}; font-size:1rem; }}
@@ -138,8 +138,20 @@ nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5
 table.h2h th, table.h2h td {{ border-bottom:1px solid {BORDER}; }}
 .stFormSubmitButton > button, .stFormSubmitButton > button * {{ color:{BG} !important; font-weight:700; }}
 .stTabs [role="tab"][aria-selected="true"], .stTabs [role="tab"][aria-selected="true"] * {{ color:{BG} !important; }}
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap:0.2rem; }}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap:0.45rem; }}
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has([data-testid="stPageLink"]) {{ margin:0 !important; }}
 .badge, .pill {{ color:{BG} !important; }}
+/* ---------- glossary table ---------- */
+table.gloss {{ width:100%; border-collapse:separate; border-spacing:0; background:{PANEL}; border:1.5px solid {BORDER}; border-radius:16px; overflow:hidden; font-size:1rem; }}
+table.gloss thead th {{ background:#0B1330; color:{CYAN}; text-align:left; font-size:0.8rem; letter-spacing:.08em; text-transform:uppercase; padding:14px 18px; border-bottom:2px solid {BORDER}; }}
+table.gloss td {{ padding:14px 18px; border-bottom:1px solid {BORDER}; vertical-align:top; color:#F8FAFC; line-height:1.5; }}
+table.gloss tbody tr:nth-child(even) td {{ background:rgba(255,255,255,.03); }}
+table.gloss tbody tr:hover td {{ background:rgba(103,232,249,.10); }}
+table.gloss tbody tr:last-child td {{ border-bottom:0; }}
+table.gloss .g-term {{ font-weight:700; color:#fff; width:24%; white-space:nowrap; }}
+table.gloss .g-mean {{ color:#E2E8F0; }}
+table.gloss td:nth-child(2) {{ width:17%; white-space:nowrap; }}
+.g-tag {{ display:inline-block; padding:3px 12px; border-radius:999px; background:rgba(167,139,250,.18); border:1px solid #6D5BD0; color:#DDD6FE; font-size:0.78rem; font-weight:600; }}
 </style>
 """
 
@@ -158,7 +170,7 @@ def card(label: str, value: str, status: str, help_text: str = "", note: str = "
     tip = html.escape(help_text, quote=True)
     st.markdown(
         f'<div class="card" title="{tip}" style="border-left-color:{COLORS[status]}">'
-        f'<div class="label">{html.escape(label)} &nbsp; {badge(status)}</div>'
+        f'<div class="label">{html.escape(title_case(label))}{" &nbsp; " + badge(status) if (status != NA or value == "N/A") else ""}</div>'
         f'<div class="value">{html.escape(value)}</div>'
         f'<div class="note">{html.escape(note)}</div></div>', unsafe_allow_html=True)
 
@@ -169,7 +181,7 @@ def trust_card(title: str, status: str, reason: str):
     st.markdown(
         f'<div class="snap"><div class="ring" style="border-color:{c}; color:{c}; box-shadow:0 0 24px {GLOW[status]}">'
         f'{html.escape(STATUS_TEXT[status])}</div>'
-        f'<div><div class="title">{html.escape(title)}</div>'
+        f'<div><div class="title">{html.escape(title_case(title))}</div>'
         f'<div class="reason">{html.escape(reason)}</div></div></div>', unsafe_allow_html=True)
 
 

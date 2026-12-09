@@ -38,6 +38,30 @@ GLOSSARY = {
     "Goodwill": "Extra price paid for an acquisition above the value of what was acquired.",
 }
 
+GLOSSARY.update({
+    "ROE (return on equity)": "Net income divided by equity: how much profit the owners' money earned in the year.",
+    "Net margin": "Net income divided by revenue: how many cents of profit are kept from each $1 of sales.",
+    "Current ratio": "Current assets divided by current liabilities: can the company pay its bills due within a year?",
+    "Debt-to-equity": "Total debt divided by equity: how much the company borrows compared with the owners' own money.",
+    "Beneish M-score": "A score that checks whether the numbers resemble those of past earnings manipulators. A warning light, not proof.",
+    "Piotroski F-score": "Nine yes/no tests of financial strength, scored 0 to 9. Higher is stronger.",
+    "Altman Z-score": "A score estimating bankruptcy risk from five ratios. Safe above 2.99, distress below 1.81.",
+})
+# Which part of the accounts each glossary term belongs to (shown as a coloured tag in the Glossary table)
+GLOSSARY_CATEGORY = {
+    "Revenue (sales)": "Income Statement", "Cost of revenue (COGS)": "Income Statement", "Gross profit": "Income Statement",
+    "Operating income": "Income Statement", "Net income (profit)": "Income Statement", "EPS": "Income Statement",
+    "Depreciation": "Income Statement", "Assets": "Balance Sheet", "Current assets": "Balance Sheet",
+    "Liabilities": "Balance Sheet", "Current liabilities": "Balance Sheet", "Equity": "Balance Sheet",
+    "Retained earnings": "Balance Sheet", "Receivables": "Balance Sheet", "Inventory": "Balance Sheet",
+    "Working capital": "Balance Sheet", "Goodwill": "Balance Sheet", "Operating cash flow (CFO)": "Cash Flow",
+    "Capex": "Cash Flow", "Free cash flow": "Cash Flow", "Accrual": "Accounting Idea", "Fiscal year": "Accounting Idea",
+    "Market cap": "Market Data", "Leverage": "Analysis", "TTM (trailing twelve months)": "Analysis",
+    "DuPont analysis": "Analysis", "Peer median": "Analysis", "ROE (return on equity)": "Analysis",
+    "Net margin": "Analysis", "Current ratio": "Analysis", "Debt-to-equity": "Analysis",
+    "Beneish M-score": "Analysis", "Piotroski F-score": "Analysis", "Altman Z-score": "Analysis",
+}
+
 # --------------------------------------------------------------------------
 # "What is this?" for the three statements
 # --------------------------------------------------------------------------

@@ -56,11 +56,11 @@ def ratios():
 
 
 def dupont():
-    shell.company_page("dupont", S.tab_dupont, "Why is the return on equity what it is?")
+    shell.company_page("dupont", S.tab_dupont, "What drives the return on equity (ROE)?")
 
 
 def trust():
-    shell.company_page("trust", S.tab_quality, "Is the profit backed by real cash?")
+    shell.company_page("trust", S.tab_quality, "Is the reported profit backed by real cash?")
 
 
 def health():
@@ -68,15 +68,15 @@ def health():
 
 
 def redflags():
-    shell.company_page("redflags", S.summary_block, "Strengths and warning signs, found automatically.")
+    shell.company_page("redflags", S.summary_block, "What looks good and what looks risky, found automatically.")
 
 
 def cashflow():
-    shell.company_page("cashflow", S.tab_cashflow, "Cash left after the company pays for what it needs.")
+    shell.company_page("cashflow", S.tab_cashflow, "How much real cash is left after the company reinvests in itself.")
 
 
 def quarterly():
-    shell.company_page("quarterly", S.tab_quarterly, "The latest four quarters added up, so it is more up to date than the annual report.")
+    shell.company_page("quarterly", S.tab_quarterly, "A more up-to-date view than the annual report.")
 
 
 # ------------------------------------------------------------------ Compare
@@ -92,13 +92,13 @@ def _compare_page(title: str, subtitle: str, body_fn):
 
 
 def two():
-    shell.page_header("Compare", "Two stocks", "Head to head, with the better number highlighted.")
+    shell.page_header("Compare", "Two stocks", "Head to head, with the better number in each row highlighted.")
     S.compare_two(shell.ticker())
     shell.footer()
 
 
 def peers():
-    _compare_page("Vs industry peers", "Is this company better or worse than similar companies?", S.compare_vs_peers)
+    _compare_page("Vs industry peers", "Is this company stronger or weaker than similar companies?", S.compare_vs_peers)
 
 
 def side():
