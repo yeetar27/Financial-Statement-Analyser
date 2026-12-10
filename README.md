@@ -5,7 +5,21 @@
 Most tools only show whether a company is profitable. This one also checks the *quality* of the profit
 (is it backed by real cash?) and teaches you what every number means. Built with Python + Streamlit + yfinance.
 
+**Live site: https://fsanalyser.streamlit.app** (free, no sign-up)
+
+![Overview page: a Trust Snapshot with three badges for earnings quality, manipulation risk and financial health](assets/02_overview.png)
+
 > ⚠️ Educational purposes only. Not financial advice.
+
+## What it does
+
+- **Trust Snapshot:** three plain-English badges: is profit backed by real cash, is there manipulation risk (Beneish M-score), and is the company financially healthy (Piotroski F-score, Altman Z-score).
+- **The numbers:** income statement, balance sheet and cash flow; margins, ROE and ROA with a DuPont breakdown; free cash flow; quarterly and trailing-twelve-month views.
+- **Compare:** two stocks head to head, a company against its industry peers, or up to three stocks.
+- **Learn:** a searchable glossary and methodology, so every score is explained from scratch.
+- **Optional AI Summary** that explains the results in plain English (never gives buy or sell advice).
+
+Works for US and Singapore (`.SI`) tickers; anything Yahoo Finance does not provide is shown as N/A instead of breaking.
 
 ---
 
@@ -31,12 +45,6 @@ Without a key the app works fully; only the AI button is disabled.
 
 **Try it without internet:** `streamlit run tests/demo_offline.py` uses fake data (tickers `AAPL`, `D05.SI`, `WEAK`, `SPARSE`).
 **Run the tests:** `python tests/test_offline.py` (offline) and `python tests/live_check.py AAPL D05.SI` (real data).
-
-## Tabs
-
-Overview (Trust Snapshot) · Financial Statements · Ratios (+ DuPont breakdown of ROE) · Earnings Quality (cash conversion, accruals,
-4 checks, Beneish M-score) · Free Cash Flow · Quarterly & TTM · Health Scores (Piotroski, Altman) · Summary & Red Flags (+ optional AI) ·
-Compare (side by side, and vs industry peers) · Methodology.
 
 ## 2. What each file does (in simple terms)
 
