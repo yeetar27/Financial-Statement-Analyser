@@ -116,7 +116,7 @@ def tab_ratios():
                 ratio_card(key, A.year)
                 fig = charts.trend_line(list(A.ratio_df.index), list(A.ratio_df[key]), spec["unit"])
                 if fig is not None:
-                    st.plotly_chart(fig, width="stretch", key=f"trend_{key}")
+                    st.plotly_chart(fig, theme=None, width="stretch", key=f"trend_{key}")
                 else:
                     st.caption("No trend chart: not enough data.")
                 ui.explain(key)
@@ -142,7 +142,7 @@ def tab_dupont():
                     "", blurb if m_latest.ok else m_latest.note)
             fig = charts.trend_line(yrs, vals, unit, height=180)
             if fig is not None:
-                st.plotly_chart(fig, width="stretch", key=f"dupont_{k}")
+                st.plotly_chart(fig, theme=None, width="stretch", key=f"dupont_{k}")
     ui.explain("dupont", "Explain the DuPont Breakdown Simply")
 
 
@@ -155,7 +155,7 @@ def tab_cashflow():
                 "equipment and buildings. It is the cash that could go to shareholders or repay debt.")
     fig = charts.fcf_chart(list(fin.index), list(fin["op_cash_flow"]), list(fin["capex"]),
                            list(fin["free_cash_flow"]), A.data.currency)
-    st.plotly_chart(fig, width="stretch", key="fcf_chart")
+    st.plotly_chart(fig, theme=None, width="stretch", key="fcf_chart")
     if fin["capex"].isna().all():
         ui.na_note("Yahoo Finance reports no capital expenditure line for this company (normal for banks and some "
                    "service firms), so free cash flow cannot be calculated.")
@@ -201,7 +201,7 @@ def tab_quarterly():
         with col:
             ui.card(f"{label} growth (year on year)", fmt_value(m.value, "pct") if m.ok else "N/A",
                     rt.rate_ratio("revenue_growth", m.value) if m.ok else NA, "", "" if m.ok else m.note)
-    st.plotly_chart(charts.quarterly_bars(q.table, A.data.currency), width="stretch", key="q_bars")
+    st.plotly_chart(charts.quarterly_bars(q.table, A.data.currency), theme=None, width="stretch", key="q_bars")
     with st.expander("Quarterly table (millions, latest first)"):
         tbl = q.table[["revenue", "gross_profit", "net_income", "op_cash_flow", "capex", "free_cash_flow"]].copy() / 1e6
         tbl.index = [d.strftime("%Y-%m-%d") for d in tbl.index]
@@ -218,7 +218,7 @@ def tab_quality():
 
     fin = A.fin
     fig = charts.ni_vs_cfo(list(fin.index), list(fin["net_income"]), list(fin["op_cash_flow"]), A.data.currency)
-    st.plotly_chart(fig, width="stretch", key="ni_cfo")
+    st.plotly_chart(fig, theme=None, width="stretch", key="ni_cfo")
     st.caption("Bottom chart: red bar = profit is bigger than cash (worth a question); green bar = cash is at least as big as profit.")
 
     st.markdown("### Cash Conversion and Accruals")
@@ -279,7 +279,7 @@ def tab_quality():
     with right:
         fig = charts.mscore_history(b.history, quality.BENEISH_THRESHOLD)
         if fig is not None:
-            st.plotly_chart(fig, width="stretch", key="mscore_hist")
+            st.plotly_chart(fig, theme=None, width="stretch", key="mscore_hist")
 
     st.markdown("**The 8 Components** (each compares this year with last year; 1.0 means 'no change'):")
     if b.neutral:
@@ -344,7 +344,7 @@ def tab_health():
         ui.card(f"Z-score ({z.year}): {z.zone} zone", f"{z.score:.2f}", NA if A.is_financial else z.status,
                 tooltip("altman"), "Safe > 2.99 · Grey 1.81-2.99 · Distress < 1.81")
     with c2:
-        st.plotly_chart(charts.altman_gauge(z.score), width="stretch", key="altman_gauge")
+        st.plotly_chart(charts.altman_gauge(z.score), theme=None, width="stretch", key="altman_gauge")
     import pandas as pd
     rows = [{"Ratio": n, "Value": v, "Weight": w, "Contribution": v * w} for n, (v, w) in z.parts.items()]
     df = pd.DataFrame(rows).set_index("Ratio")
@@ -436,7 +436,7 @@ def compare_vs_peers():
     if len(pct):
         st.plotly_chart(charts.peer_bars(list(pct.label), [v * 100 for v in pct.company],
                                          [v * 100 for v in pct["median"]], A.data.ticker),
-                        width="stretch", key="peer_bar")
+                        width="stretch", key="peer_bar", theme=None)
     if A.is_financial:
         st.warning("Financial companies should be compared with other banks/insurers only.")
     ui.explain("peers", "Explain peer comparison simply")
@@ -494,7 +494,7 @@ def compare_side_by_side():
         stats.append(status)
         texts.append(fmt_value(v, unit, 1 if unit == "pct" else 2))
     st.plotly_chart(charts.compare_bar(list(results), vals, stats, texts, metric + (" (%)" if "%" in texts[0] else "")),
-                    width="stretch", key="cmp_bar")
+                    width="stretch", key="cmp_bar", theme=None)
     ui.explain(next((k for k, s in rt.RATIOS.items() if s["label"] == metric), "cash_conversion"),
                "Explain this metric")
 
@@ -627,7 +627,7 @@ def compare_two(default_a: str, default_b: str = "MSFT"):
         if labels:
             st.plotly_chart(charts.head_to_head(labels, [na_[l][0] * 100 for l in labels],
                                                 [nb_[l][0] * 100 for l in labels], ta, tb),
-                            width="stretch", key="h2h_chart")
+                            width="stretch", key="h2h_chart", theme=None)
     st.caption(f"{level} metric(s) are level or could not be compared. Dots show each company's own green / amber / red rating. "
                "Winning more rows does not make a company a better investment: different industries have different norms.")
     if ra.is_financial != rb.is_financial:

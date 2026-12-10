@@ -148,6 +148,36 @@ table.gloss .g-term {{ font-weight:700; width:24%; white-space:nowrap; }}
 table.gloss .g-mean {{ color:#334155; }}
 table.gloss td:nth-child(2) {{ width:17%; white-space:nowrap; }}
 .g-tag {{ display:inline-block; padding:3px 12px; border-radius:999px; background:#F3F4F6; border:1px solid #D1D5DB; color:#374151; font-size:0.78rem; font-weight:600; }}
+
+/* ---------- keep the light look even if the visitor's theme is dark (e.g. old config) ---------- */
+:root, html, body {{ color-scheme: light only; }}
+button[kind="secondary"], button[kind="pills"], button[data-variant="secondary"], button[data-variant="pills"], [data-testid="stBaseButton-secondary"], [data-testid="stBaseButton-pills"] {{
+    background:#FFFFFF !important; border:1px solid #CBD5E1 !important; border-radius:8px; }}
+button[kind="secondary"] *, button[kind="pills"] *, button[data-variant="secondary"] *, button[data-variant="pills"] *, [data-testid="stBaseButton-secondary"] *, [data-testid="stBaseButton-pills"] * {{ color:{INK} !important; }}
+button[kind="pills"], button[data-variant="pills"], [data-testid="stBaseButton-pills"], button[kind="pillsActive"], [data-testid="stBaseButton-pillsActive"] {{ border-radius:999px !important; }}
+button[kind="pillsActive"], button[data-variant="pills"][aria-pressed="true"], [data-testid="stBaseButton-pillsActive"] {{ background:#CCFBF1 !important; border:1px solid {TEAL} !important; }}
+button[kind="pillsActive"] *, button[data-variant="pills"][aria-pressed="true"] *, [data-testid="stBaseButton-pillsActive"] * {{ color:#134E4A !important; font-weight:600; }}
+button[kind="secondary"]:hover, button[kind="pills"]:hover, button[data-variant="secondary"]:hover, button[data-variant="pills"]:hover {{ background:{TEAL_TINT} !important; border-color:{TEAL} !important; }}
+button[kind="primary"], button[kind="primaryFormSubmit"], button[data-variant="primary"], button[data-variant="primaryFormSubmit"], [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {{ background:{TEAL} !important; border:0 !important; }}
+button[kind="primary"] *, button[kind="primaryFormSubmit"] *, button[data-variant="primary"] *, button[data-variant="primaryFormSubmit"] *, [data-testid="stBaseButton-primaryFormSubmit"] * {{ color:#FFFFFF !important; }}
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div {{ background:#FFFFFF !important; }}
+[data-baseweb="select"] div, [data-baseweb="input"] input, input, textarea {{ color:{INK} !important; -webkit-text-fill-color:{INK}; }}
+input::placeholder {{ color:#6B7280 !important; -webkit-text-fill-color:#6B7280; }}
+[data-baseweb="popover"] ul, [data-baseweb="menu"] {{ background:#FFFFFF !important; }}
+[data-baseweb="popover"] li, [data-baseweb="popover"] li * {{ color:{INK} !important; }}
+[data-testid="stExpander"] details, [data-testid="stExpander"] summary {{ background:#FFFFFF !important; }}
+[data-testid="stExpander"] summary * {{ color:{INK} !important; }}
+[data-testid="stMetric"] * {{ color:{INK} !important; }}
+[data-testid="stSidebar"], [data-testid="stSidebarContent"] {{ background:#FFFFFF !important; }}
+header[data-testid="stHeader"] {{ background:#FFFFFF !important; }}
+[data-testid="stAlert"] * {{ color:{INK} !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentWarning"]) {{ background:#FEF3C7 !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentInfo"]) {{ background:#E0F2FE !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentError"]) {{ background:#FEE2E2 !important; }}
+[data-testid="stAlertContainer"]:has([data-testid="stAlertContentSuccess"]) {{ background:#DCFCE7 !important; }}
+code, [data-testid="stMarkdownContainer"] code {{ background:#EEF2F6 !important; color:#0F172A !important; border-radius:4px; padding:1px 6px; }}
+[data-testid="stTooltipIcon"] svg, [data-testid="stTooltipHoverTarget"] svg {{ color:#64748B !important; }}
+[data-testid="stExpander"] details {{ border:1px solid {BORDER} !important; border-radius:12px; }}
 </style>
 """
 
