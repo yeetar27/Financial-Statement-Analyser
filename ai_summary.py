@@ -42,6 +42,12 @@ SYSTEM_PROMPT = (
 
 def get_api_key() -> Optional[str]:
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not key:  # Streamlit Cloud "Secrets" (also works if they are not exported as environment variables)
+        try:
+            import streamlit as st
+            key = str(st.secrets.get("OPENROUTER_API_KEY", "")).strip()
+        except Exception:  # no secrets file / not running in Streamlit
+            key = ""
     return key or None
 
 

@@ -71,6 +71,10 @@ def redflags():
     shell.company_page("redflags", S.summary_block, "What looks good and what looks risky, found automatically.")
 
 
+def ai():
+    shell.company_page("ai", S.ai_block, "A plain-English explanation of the numbers, written by an AI.")
+
+
 def cashflow():
     shell.company_page("cashflow", S.tab_cashflow, "How much real cash is left after the company reinvests in itself.")
 

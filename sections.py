@@ -5,6 +5,8 @@ sections.py - the content of every page (what used to be tabs). No navigation co
 """
 from __future__ import annotations
 
+import html
+
 import streamlit as st
 
 import ai_summary
@@ -375,22 +377,42 @@ def summary_block():
     st.caption("These lists are generated automatically by simple rules on the calculated numbers. "
                "They are prompts for further reading, not conclusions.")
 
-    # The AI section only appears when an OpenRouter key is configured, so public visitors never see setup notes.
+
+MAX_AI_PER_SESSION = 5
+
+
+@st.cache_data(show_spinner=False, ttl=24 * 3600)
+def _cached_ai(ticker: str, year: int, _analysis):
+    """One AI call per company and year per day, so repeat visitors never cost extra."""
+    return ai_summary.generate_summary(_analysis)
+
+
+def ai_block():
+    """Dedicated AI Summary page. Needs an OpenRouter key; without one it says the feature is off (no setup notes)."""
     if ai_summary.get_api_key() is None:
+        st.info("The AI summary is not switched on for this site. Everything else works without it.")
+        st.markdown("The **Red Flags & Summary** page already lists the main strengths and warnings, found by fixed rules.")
         return
-    st.divider()
-    st.markdown("### AI Analyst Summary")
-    key_present = True
-    state_key = f"ai_{A.data.ticker}"
-    if st.button("Generate plain-English analyst summary", disabled=not key_present):
-        with st.spinner("Asking the AI to explain the numbers..."):
-            st.session_state[state_key] = ai_summary.generate_summary(A)
+    st.markdown(f"The AI reads the numbers already calculated for **{html.escape(A.data.name)}** and explains them in plain "
+                "English. It only sees these figures, it is told not to give buy or sell advice, and it can still make mistakes.")
+    used = st.session_state.get("ai_used", 0)
+    state_key = f"ai_{A.data.ticker}_{A.year}"
+    if st.button("Write the AI Summary", type="primary", disabled=used >= MAX_AI_PER_SESSION and state_key not in st.session_state):
+        if state_key not in st.session_state:
+            st.session_state["ai_used"] = used + 1
+        with st.spinner("The AI is reading the numbers..."):
+            st.session_state[state_key] = _cached_ai(A.data.ticker, int(A.year), A)
+    if used >= MAX_AI_PER_SESSION:
+        st.caption("You have used the limit of AI summaries for this visit. Reload the page to start again.")
     if state_key in st.session_state:
         ok, text = st.session_state[state_key]
-        (st.success if ok else st.error)(text)
         if ok:
-            st.caption("AI-written from the calculated numbers only. It can still make mistakes. "
-                       "Educational only, not financial advice.")
+            st.markdown(f'<div class="learn">{html.escape(text).replace(chr(10), "<br>")}</div>', unsafe_allow_html=True)
+            st.caption("AI-written from the calculated numbers only. Educational only, not financial advice.")
+        else:
+            st.error(text)
+    with st.expander("Exactly what is sent to the AI"):
+        st.json(ai_summary.build_facts(A))
 
 
 # ==========================================================================

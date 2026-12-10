@@ -27,7 +27,7 @@ shell.PAGES.update({
     "overview": P(views.overview, "Overview", "overview"), "statements": P(views.statements, "Statements", "statements"),
     "ratios": P(views.ratios, "Ratios", "ratios"), "dupont": P(views.dupont, "DuPont", "dupont"),
     "trust": P(views.trust, "Trust Checks", "trust-checks"), "health": P(views.health, "Health Scores", "health-scores"),
-    "redflags": P(views.redflags, "Red Flags & Summary", "red-flags"),
+    "redflags": P(views.redflags, "Red Flags & Summary", "red-flags"), "ai": P(views.ai, "AI Summary", "ai-summary"),
     "cashflow": P(views.cashflow, "Free Cash Flow", "cash-flow"), "quarterly": P(views.quarterly, "Quarterly & TTM", "quarterly"),
     "two": P(views.two, "Two stocks", "compare-two"), "peers": P(views.peers, "Vs peers", "compare-peers"),
     "side": P(views.side, "Up to 3 stocks", "compare-three"),

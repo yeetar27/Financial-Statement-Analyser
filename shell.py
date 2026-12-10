@@ -20,7 +20,7 @@ EXAMPLES = [("AAPL", "Apple (US)"), ("MSFT", "Microsoft (US)"), ("TSLA", "Tesla 
 
 # Side menu of the "Analyse" pages: (heading, [(page key, label)])
 MENU = [("COMPANY", [("overview", "Overview"), ("statements", "Statements"), ("ratios", "Ratios"), ("dupont", "DuPont")]),
-        ("TRUST", [("trust", "Trust Checks"), ("health", "Health Scores"), ("redflags", "Red Flags & Summary")]),
+        ("TRUST", [("trust", "Trust Checks"), ("health", "Health Scores"), ("redflags", "Red Flags & Summary"), ("ai", "AI Summary")]),
         ("CASH", [("cashflow", "Free Cash Flow"), ("quarterly", "Quarterly & TTM")])]
 ORDER = [k for _, items in MENU for k, _ in items]
 LABEL = {k: lab for _, items in MENU for k, lab in items}

@@ -26,7 +26,7 @@ streamlit run app.py
 ```
 Your browser opens at http://localhost:8501. Type a ticker (e.g. `AAPL`, or `D05.SI` for DBS) in the box at the top of the page.
 
-**Optional AI summary:** copy `.env.example` to `.env`, paste your OpenRouter key after `OPENROUTER_API_KEY=`, restart.
+**Optional AI Summary page** (Analyse > AI Summary; it only works once a key is added, up to 5 summaries per visitor, and each company is cached for a day): copy `.env.example` to `.env`, paste your OpenRouter key after `OPENROUTER_API_KEY=`, restart.
 Without a key the app works fully; only the AI button is disabled.
 
 **Try it without internet:** `streamlit run tests/demo_offline.py` uses fake data (tickers `AAPL`, `D05.SI`, `WEAK`, `SPARSE`).

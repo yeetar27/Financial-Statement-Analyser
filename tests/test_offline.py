@@ -173,7 +173,7 @@ def test_peers():
 
 # ------------------------------------------------------------------ UI test
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PAGE_FUNCS = ["home", "overview", "statements", "ratios", "dupont", "trust", "health", "redflags", "cashflow",
+PAGE_FUNCS = ["home", "overview", "statements", "ratios", "dupont", "trust", "health", "redflags", "ai", "cashflow",
               "quarterly", "two", "peers", "side", "glossary", "method", "about"]
 
 
@@ -199,6 +199,28 @@ def test_ui_all_pages():
     at = _run_page("XXXXINVALID", "overview")
     assert not at.exception and any("No financial statements" in e.value for e in at.error)
     print("UI invalid ticker: friendly error ok")
+
+
+def test_ai_page():
+    import ai_summary
+    old_post, old_key = ai_summary.requests.post, os.environ.get("OPENROUTER_API_KEY")
+    try:
+        os.environ.pop("OPENROUTER_API_KEY", None)
+        at = _run_page("AAPL", "ai")
+        assert not at.exception and any("not switched on" in i.value for i in at.info)   # no key: friendly, no setup notes
+        os.environ["OPENROUTER_API_KEY"] = "test-key"
+
+        class R:
+            status_code = 200
+            def json(self): return {"choices": [{"message": {"content": "Plain summary."}}]}
+        ai_summary.requests.post = lambda *a, **k: R()
+        at = _run_page("AAPL", "ai")
+        next(b for b in at.button if "AI Summary" in b.label).click().run()
+        assert not at.exception and any("Plain summary." in m.value for m in at.markdown)
+    finally:
+        ai_summary.requests.post = old_post
+        os.environ.pop("OPENROUTER_API_KEY", None)
+        if old_key: os.environ["OPENROUTER_API_KEY"] = old_key
 
 
 def test_app_router_starts():
