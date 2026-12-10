@@ -1,10 +1,10 @@
-# Dark neon theme. Keep this file in the repo (folder name must be exactly ".streamlit").
+# Light theme. Keep this file in the repo (folder name must be exactly ".streamlit").
 [theme]
-base = "dark"
-primaryColor = "#A78BFA"
-backgroundColor = "#0A0F1F"
-secondaryBackgroundColor = "#121A33"
-textColor = "#E5E7EB"
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#0F172A"
 font = "sans serif"
 
 [client]
