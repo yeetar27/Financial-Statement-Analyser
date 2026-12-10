@@ -223,6 +223,32 @@ def test_ai_page():
         if old_key: os.environ["OPENROUTER_API_KEY"] = old_key
 
 
+def test_ai_failures_never_crash():
+    import ai_summary
+    from analysis import analyse
+    a = analyse("AAPL")
+    old_post, old_key = ai_summary.requests.post, os.environ.get("OPENROUTER_API_KEY")
+    os.environ["OPENROUTER_API_KEY"] = "test-key"
+    try:
+        def fake(status, body):
+            class R:
+                status_code, text = status, "x"
+                def json(self): return body
+            return lambda *a_, **k: R()
+        for status, body, word in [(200, {"choices": [{"message": {"content": None}}]}, "empty"),
+                                   (200, {"nonsense": True}, "empty"), (429, {}, "busy"), (402, {}, "credit"),
+                                   (401, {}, "rejected"), (404, {}, "model")]:
+            ai_summary.requests.post = fake(status, body)
+            ok, text = ai_summary.generate_summary(a)
+            assert not ok and word in text.lower(), (status, text)
+        ai_summary.requests.post = fake(200, {"choices": [{"message": {"content": [{"type": "text", "text": "Fine."}]}}]})
+        assert ai_summary.generate_summary(a) == (True, "Fine.")
+    finally:
+        ai_summary.requests.post = old_post
+        os.environ.pop("OPENROUTER_API_KEY", None)
+        if old_key: os.environ["OPENROUTER_API_KEY"] = old_key
+
+
 def test_app_router_starts():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=60)

@@ -72,31 +72,66 @@ def build_facts(a) -> dict:
     }
 
 
+def _ask(key: str, max_tokens: int):
+    """One request to OpenRouter. Returns (status_code, parsed_json_or_None, raw_text)."""
+    payload = {
+        "model": os.getenv("OPENROUTER_MODEL", "").strip() or DEFAULT_MODEL,
+        "temperature": 0.3,
+        "max_tokens": max_tokens,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": "FACTS (JSON):\n" + json.dumps(_FACTS, indent=1)},
+        ],
+    }
+    resp = requests.post(API_URL, json=payload, timeout=90,
+                         headers={"Authorization": f"Bearer {key}", "X-Title": "Financial Statement Analyser"})
+    try:
+        data = resp.json()
+    except ValueError:
+        data = None
+    return resp.status_code, data, str(getattr(resp, "text", ""))
+
+
+def _extract_text(data) -> str:
+    """Pull the reply text out of an OpenRouter response. Some models return null or a list instead of a string."""
+    try:
+        content = data["choices"][0]["message"].get("content")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return ""
+    if isinstance(content, list):  # list of parts: [{"type": "text", "text": "..."}]
+        content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    return content.strip() if isinstance(content, str) else ""
+
+
+_FACTS: dict = {}
+
+
 def generate_summary(a) -> Tuple[bool, str]:
-    """Returns (success, text). On failure the text is a friendly error message."""
+    """Returns (success, text). On failure the text is a friendly error message. Never raises."""
     key = get_api_key()
     if not key:
         return False, "No OPENROUTER_API_KEY found. Add it to a .env file to enable AI commentary (see README)."
-    payload = {
-        "model": os.getenv("OPENROUTER_MODEL", DEFAULT_MODEL),
-        "temperature": 0.3,
-        "max_tokens": 500,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": json.dumps(build_facts(a), indent=1)},
-        ],
-    }
+    global _FACTS
     try:
-        resp = requests.post(API_URL, json=payload, timeout=60,
-                             headers={"Authorization": f"Bearer {key}", "X-Title": "Financial Statement Analyser"})
+        _FACTS = build_facts(a)
+        text = ""
+        for max_tokens in (700, 1800):  # a second, longer try helps "thinking" models that use up the first budget
+            status, data, raw = _ask(key, max_tokens)
+            if status == 401:
+                return False, "OpenRouter rejected the API key (401). Check OPENROUTER_API_KEY."
+            if status == 402:
+                return False, "The OpenRouter account has no credit left for this model (402). Add credit or use a ':free' model."
+            if status == 429:
+                return False, "The AI model is busy or the free limit was reached (429). Wait a minute and try again."
+            if status == 404:
+                return False, "OpenRouter does not know this model name (404). Check OPENROUTER_MODEL."
+            if status != 200:
+                return False, f"OpenRouter returned an error ({status}): {raw[:200]}"
+            text = _extract_text(data)
+            if text:
+                return True, text
+        return False, ("The AI model sent back an empty reply. Try again, or choose a different model in OPENROUTER_MODEL.")
     except requests.RequestException as exc:
         return False, f"Could not reach OpenRouter: {exc}"
-    if resp.status_code == 401:
-        return False, "OpenRouter rejected the API key (401). Check OPENROUTER_API_KEY."
-    if resp.status_code != 200:
-        return False, f"OpenRouter returned an error ({resp.status_code}): {resp.text[:200]}"
-    try:
-        text = resp.json()["choices"][0]["message"]["content"].strip()
-    except (KeyError, IndexError, ValueError):
-        return False, "OpenRouter replied in an unexpected format. Try again."
-    return True, text
+    except Exception as exc:  # last safety net so the page never crashes
+        return False, f"The AI summary could not be created ({type(exc).__name__}). Try again in a moment."

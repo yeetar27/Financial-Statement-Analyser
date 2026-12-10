@@ -179,6 +179,31 @@ header[data-testid="stHeader"] {{ background:#FFFFFF !important; }}
 code, [data-testid="stMarkdownContainer"] code {{ background:#EEF2F6 !important; color:#0F172A !important; border-radius:4px; padding:1px 6px; }}
 [data-testid="stTooltipIcon"] svg, [data-testid="stTooltipHoverTarget"] svg {{ color:#64748B !important; }}
 [data-testid="stExpander"] details {{ border:1px solid {BORDER} !important; border-radius:12px; }}
+
+/* ---------- phones and small screens ---------- */
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], .stAppDeployButton {{ display:none !important; }}
+@media (max-width: 768px) {{
+  html {{ font-size:100%; }}
+  .block-container {{ padding:4.6rem 1rem 2rem !important; }}
+  .hero-title {{ font-size:2.1rem; }} .tagline {{ font-size:1.05rem; }}
+  .ptitle {{ font-size:1.8rem; }} .psub {{ font-size:1rem; }}
+  h2, h3 {{ font-size:1.35rem !important; }}
+  .card .value {{ font-size:1.5rem; }} .score .num {{ font-size:2rem; }}
+  .snap {{ padding:14px; gap:12px; }}
+  table.fs-table {{ font-size:0.85rem; }}
+  table.fs-table th, table.fs-table td {{ padding:8px 10px; }}
+  table.fs-table tbody th {{ white-space:normal; min-width:7.5rem; max-width:7.5rem; width:7.5rem; font-size:0.82rem; line-height:1.25; box-shadow:2px 0 4px rgba(15,23,42,.08); }}
+  table.fs-table thead th:first-child {{ min-width:7.5rem; }}
+  table.gloss .g-term, table.gloss td:nth-child(2) {{ white-space:normal; }}
+  table.gloss td, table.gloss thead th {{ padding:10px; }}
+  table.gloss td:nth-child(2), table.gloss th:nth-child(2) {{ display:none; }}
+  table.gloss .g-term {{ width:34%; }}
+  table.h2h th, table.h2h td {{ padding:8px 6px; font-size:0.85rem; }}
+  [data-testid="stSidebar"] [data-testid="stPageLink"], [data-testid="stSidebar"] .menu-h {{ display:none !important; }}
+  [data-testid="stSidebarNavLink"][aria-current="page"] {{ background:{TEAL_TINT} !important; }}
+  [data-testid="stSidebarNavLink"][aria-current="page"] * {{ color:{TEAL} !important; font-weight:700; }}
+  [data-testid="stSidebar"][data-collapsed="false"] {{ min-width:80vw; width:80vw !important; }}
+}}
 </style>
 """
 
