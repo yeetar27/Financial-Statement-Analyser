@@ -329,7 +329,7 @@ def beneish(fin) -> BeneishResult:
 # =========================================================================
 # 4. Trust Snapshot ratings that come from this file
 # =========================================================================
-def earnings_quality_rating(cc: Metric, acc: Metric, checks: list):
+def earnings_quality_rating(cc: Metric, acc: Metric, checks: list, is_financial: bool = False):
     """
     Combine cash conversion, accruals and the 4 checks into one badge.
       2 or more reds            -> red
@@ -337,6 +337,8 @@ def earnings_quality_rating(cc: Metric, acc: Metric, checks: list):
       otherwise                 -> green   (needs at least 2 usable signals, else N/A)
     Returns (status, one-line reason).
     """
+    if is_financial:
+        return NA, "Cash-based tests do not suit banks and insurers (their operating cash flow includes loans and deposits), so no rating is given."
     statuses = [rate_cash_conversion(cc.value) if cc.ok else NA,
                 rate_accruals(acc.value) if acc.ok else NA] + [c.status for c in checks]
     usable = [s for s in statuses if s != NA]

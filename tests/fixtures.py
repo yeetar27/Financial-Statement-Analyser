@@ -146,6 +146,7 @@ QUARTERLY = {
 
 EMPTY = pd.DataFrame()
 FIXTURES = {"AAPL": AAPL, "D05.SI": DBS, "WEAK": WEAK, "SPARSE": SPARSE}
+FIXTURES["FINFULL"] = dict(AAPL, info=dict(AAPL["info"], sector="Financial Services", industry="Banks - Diversified"))  # full data, but a bank
 FIXTURES["NOINFO"] = dict(AAPL, info={})  # statements fine, company details blocked
 
 

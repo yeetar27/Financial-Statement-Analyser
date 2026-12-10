@@ -60,21 +60,21 @@ def build_summary(a):
 
     # --- earnings quality ---
     cc, acc = a.cash_conv[y], a.accruals[y]
-    if cc.ok:
+    if cc.ok and not a.is_financial:
         s = quality.rate_cash_conversion(cc.value)
         line = f"Cash conversion is {cc.value:.2f}x: for every $1 of reported profit, ${cc.value:.2f} of operating cash came in."
         if s == GREEN:
             strengths.append(line)
         elif s in (AMBER, RED):
             warns.append((s, line + " Profit is not fully turning into cash."))
-    if acc.ok:
+    if acc.ok and not a.is_financial:
         s = quality.rate_accruals(acc.value)
         line = f"Accruals ratio is {acc.value * 100:.1f}% of average assets."
         if s == GREEN:
             strengths.append(line + " Very little of the profit is 'paper' profit.")
         elif s in (AMBER, RED):
             warns.append((s, line + " A larger share of profit comes from accounting entries than from cash."))
-    for c in a.checks:
+    for c in ([] if a.is_financial else a.checks):
         if c.status in (AMBER, RED):
             warns.append((c.status, f"{c.name} {c.detail}"))
         elif c.status == GREEN and c.key == "profit_cash_divergence":
@@ -82,11 +82,13 @@ def build_summary(a):
 
     # --- free cash flow ---
     fcf_m, fm, fcv = a.fcf["fcf"][y], a.fcf["fcf_margin"][y], a.fcf["fcf_conversion"][y]
-    if fcf_m.ok and fcf_m.value < 0:
+    if a.is_financial:
+        pass  # cash-flow rules of thumb do not apply to banks and insurers
+    elif fcf_m.ok and fcf_m.value < 0:
         warns.append((RED, "Free cash flow is negative: after capital spending the business used more cash than it made."))
     elif fm.ok and cf.rate_fcf_margin(fm.value) == GREEN:
         strengths.append(f"Strong free cash flow: {fmt_value(fm.value, 'pct')} of sales is left as spare cash after capex.")
-    if fcv.ok and cf.rate_fcf_conversion(fcv.value) == RED and fcf_m.ok and fcf_m.value >= 0:
+    if not a.is_financial and fcv.ok and cf.rate_fcf_conversion(fcv.value) == RED and fcf_m.ok and fcf_m.value >= 0:
         warns.append((AMBER, f"Only {fmt_value(fcv.value, 'pct')} of profit turns into free cash flow after capex."))
 
     # --- model scores ---

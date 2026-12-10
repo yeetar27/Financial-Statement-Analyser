@@ -77,7 +77,7 @@ def analyse_data(data: CompanyData) -> Analysis:
     a.piotroski = scores.piotroski(fin)
     a.altman = scores.altman(fin, data.market_cap)
 
-    eq_status, eq_reason = quality.earnings_quality_rating(a.cash_conv[y], a.accruals[y], a.checks)
+    eq_status, eq_reason = quality.earnings_quality_rating(a.cash_conv[y], a.accruals[y], a.checks, data.is_financial)
     mn_status, mn_reason = quality.manipulation_rating(a.beneish, data.is_financial)
     fh_status, fh_reason = scores.financial_health_rating(a.piotroski, a.altman, data.is_financial)
     a.snapshot = {"Earnings quality": (eq_status, eq_reason),
@@ -105,11 +105,11 @@ def latest_numbers(a: Analysis) -> dict:
         m: Metric = a.ratios[key][y]
         out[spec["label"]] = (m.value if m.ok else None, spec["unit"], rt.rate_ratio(key, m.value))
     cc, acc = a.cash_conv[y], a.accruals[y]
-    out["Cash conversion"] = (cc.value if cc.ok else None, "x", quality.rate_cash_conversion(cc.value) if cc.ok else NA)
-    out["Accruals ratio"] = (acc.value if acc.ok else None, "pct", quality.rate_accruals(acc.value) if acc.ok else NA)
+    out["Cash conversion"] = (cc.value if cc.ok else None, "x", NA if a.is_financial else quality.rate_cash_conversion(cc.value) if cc.ok else NA)
+    out["Accruals ratio"] = (acc.value if acc.ok else None, "pct", NA if a.is_financial else quality.rate_accruals(acc.value) if acc.ok else NA)
     fm, fc = a.fcf["fcf_margin"][y], a.fcf["fcf_conversion"][y]
-    out["FCF margin"] = (fm.value if fm.ok else None, "pct", cf.rate_fcf_margin(fm.value) if fm.ok else NA)
-    out["FCF conversion"] = (fc.value if fc.ok else None, "pct", cf.rate_fcf_conversion(fc.value) if fc.ok else NA)
+    out["FCF margin"] = (fm.value if fm.ok else None, "pct", NA if a.is_financial else cf.rate_fcf_margin(fm.value) if fm.ok else NA)
+    out["FCF conversion"] = (fc.value if fc.ok else None, "pct", NA if a.is_financial else cf.rate_fcf_conversion(fc.value) if fc.ok else NA)
     b = a.beneish
     out["Beneish M-score"] = (b.score, "num", NA if a.is_financial else b.status)
     p = a.piotroski

@@ -13,19 +13,21 @@ from plotly.subplots import make_subplots
 
 from utils import AMBER, GREEN, NA, RED, is_missing, title_case
 
-NAVY, LIGHT_BLUE, GREY = "#A78BFA", "#67E8F9", "#94A3B8"  # neutral series: violet / cyan (names kept for old code)
-STATUS_COLOR = {GREEN: "#4ADE80", AMBER: "#FBBF24", RED: "#F87171", NA: GREY}
+NAVY, LIGHT_BLUE, GREY = "#0F766E", "#64748B", "#94A3B8"  # neutral series: violet / cyan (names kept for old code)
+STATUS_COLOR = {GREEN: "#16A34A", AMBER: "#D97706", RED: "#DC2626", NA: GREY}
 
 
 def _base(fig, height=300, title=None):
-    fig.update_layout(template="plotly_dark", height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=80 if title else 70, b=10),
+    fig.update_layout(template="plotly_white", height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=80 if title else 70, b=10),
                       title=dict(text=title, font=dict(size=14), y=0.97, yanchor="top") if title else None,
-                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Inter, sans-serif", color="#F8FAFC"))
-    fig.update_xaxes(gridcolor="#33406B")
-    fig.update_yaxes(gridcolor="#33406B", hoverformat=",.6~g")
-    # Readable hover boxes: solid dark box, cyan border, big white text
-    fig.update_layout(hovermode="x unified", hoverlabel=dict(bgcolor="#0B1330", bordercolor="#67E8F9", namelength=-1,
-                                                              font=dict(color="#FFFFFF", size=15)))
+                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="DM Sans, sans-serif", color="#0F172A"))
+    if not title and len(fig.data) <= 1 and not fig.layout.annotations:
+        fig.update_layout(margin=dict(l=10, r=10, t=20, b=10), showlegend=False)
+    fig.update_xaxes(gridcolor="#E2E8F0")
+    fig.update_yaxes(gridcolor="#E2E8F0", hoverformat=",.6~g")
+    # Readable hover boxes: white box, teal border, dark text
+    fig.update_layout(hovermode="x unified", hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#0F766E", namelength=-1,
+                                                              font=dict(color="#0F172A", size=15)))
     # Professional capitalisation for every chart title, legend entry, subplot title and axis title
     if fig.layout.title and fig.layout.title.text:
         fig.layout.title.text = title_case(fig.layout.title.text)

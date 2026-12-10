@@ -128,8 +128,8 @@ def side_menu(current: str, A=None):
         if current in PAGES:  # highlight the page you are on in a clearly different colour from the hover effect
             path = PAGES[current].url_path
             sel = f'[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href$="{path}"]'
-            st.markdown(f"<style>{sel}, {sel}:hover {{ background:linear-gradient(90deg,#22D3EE,#A78BFA) !important; }}"
-                        f"{sel} * {{ color:#070B18 !important; font-weight:700 !important; }}</style>", unsafe_allow_html=True)
+            st.markdown(f"<style>{sel}, {sel}:hover {{ background:#F0FDFA !important; border-left-color:#0F766E !important; }}"
+                        f"{sel} * {{ color:#0F766E !important; font-weight:700 !important; }}</style>", unsafe_allow_html=True)
         if A is not None and not A.error:
             d = A.data
             st.markdown(f'<div class="co-card"><div class="co-name">{html.escape(d.name)}</div>'
@@ -148,7 +148,7 @@ def company_page(key: str, body, subtitle: str = ""):
     side_menu(key, A)
     if A.error:
         page_header("Analyse", LABEL[key])
-        st.error(A.error, icon="⚠️")
+        st.error(A.error)
         st.info("Try another ticker in the side menu, e.g. AAPL, MSFT or D05.SI.")
         footer()
         return
@@ -158,7 +158,7 @@ def company_page(key: str, body, subtitle: str = ""):
     try:
         body()
     except Exception as exc:  # last safety net: friendly message instead of a crash
-        st.error("Sorry, this page hit an unexpected problem with this company's data.", icon="⚠️")
+        st.error("Sorry, this page hit an unexpected problem with this company's data.")
         st.caption(f"Technical detail: {type(exc).__name__}: {exc}")
     page_nav(key)
     footer()

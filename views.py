@@ -85,7 +85,7 @@ def _compare_page(title: str, subtitle: str, body_fn):
     S.A = A if not A.error else None
     shell.page_header("Compare", title, subtitle)
     if A.error:
-        st.error(A.error, icon="⚠️")
+        st.error(A.error)
     else:
         body_fn()
     shell.footer()
@@ -129,5 +129,5 @@ def about():
         "They are rules of thumb that vary by industry.\n\n"
         "**Not suitable for:** banks and insurers need different measures; the Beneish M-score and Altman Z-score are "
         "marked unreliable for them.")
-    st.info(DISCLAIMER.replace("📚 ", ""), icon="ℹ️")
+    st.info(DISCLAIMER)
     shell.footer()

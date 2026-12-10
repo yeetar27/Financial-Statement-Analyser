@@ -300,5 +300,5 @@ GENERAL_LIMITATIONS = [
     "**Nothing here is a verdict.** These tools raise questions worth investigating; they do not prove anything.",
 ]
 
-DISCLAIMER = ("📚 **For education only. Not financial advice.** This tool helps you learn how to read financial statements. "
+DISCLAIMER = ("**For education only. Not financial advice.** This tool helps you learn how to read financial statements. "
               "It does not tell you to buy or sell anything. Data may be wrong or incomplete.")

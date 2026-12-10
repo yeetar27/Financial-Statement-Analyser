@@ -95,7 +95,7 @@ all thresholds are rules of thumb; Beneish and Altman do **not** suit banks and 
 | `views.py` | One small function per page (Home, Overview, Ratios, ... About) |
 | `sections.py` | What each page shows (the content that used to be tabs) |
 | `shell.py` | Shared pieces: side menu, ticker box, page header, Back/Next, footer |
-| `components.py` | The dark neon CSS and small UI pieces |
+| `components.py` | The Clean light CSS and small UI pieces |
 | `assets/` | `icon.png` (browser tab icon) and `logo.svg` |
 | `.streamlit/config.toml` | Dark theme colours |
 

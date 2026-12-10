@@ -49,8 +49,18 @@ def test_bank_na_handling():
     assert a.snapshot["Manipulation risk"][0] == NA
     assert a.altman.score is None
     assert any("bank" in w[1].lower() for w in a.warnings)
+    assert a.snapshot["Earnings quality"][0] == NA                 # cash tests do not suit banks
+    from analysis import latest_numbers
+    ln = latest_numbers(a)
+    assert all(ln[k][2] == NA for k in ("Cash conversion", "Accruals ratio", "FCF margin", "FCF conversion"))
     print("DBS-like   : N/A handled | gross margin note: %s" % gm.note)
     print("             badges %s" % {k: v[0] for k, v in a.snapshot.items()})
+
+
+def test_bank_with_full_data():
+    a = analyse("FINFULL")
+    assert a.is_financial and a.snapshot["Earnings quality"][0] == NA
+    assert not any("cash conversion" in w[1].lower() or "free cash flow" in w[1].lower() for w in a.warnings + [(0, s) for s in []])
 
 
 def test_weak_quality_company():
@@ -179,7 +189,7 @@ def _run_page(ticker, func):
 
 
 def test_ui_all_pages():
-    for t in ["AAPL", "D05.SI", "WEAK", "SPARSE", "NOINFO"]:
+    for t in ["AAPL", "D05.SI", "WEAK", "SPARSE", "NOINFO", "FINFULL"]:
         for fn in PAGE_FUNCS:
             at = _run_page(t, fn)
             assert not at.exception, (t, fn, [e.value for e in at.exception])

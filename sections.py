@@ -48,7 +48,7 @@ def tab_overview():
         st.info("Yahoo Finance would not share this company's details (name, sector, market cap) right now. "
                 "This often happens on shared servers that make many requests. The financial statements and all "
                 "scores still work, but the Altman Z-score needs market cap and is skipped. Click the ticker again "
-                "or wait a minute and retry.", icon="ℹ️")
+                "or wait a minute and retry.")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Sector", d.sector, help="The broad part of the economy the company works in.")
     c2.metric("Reporting currency", d.currency, help="Currency the financial statements are in.")
@@ -57,12 +57,12 @@ def tab_overview():
     c4.metric("Latest fiscal year", str(A.year), help=f"Years analysed: {', '.join(str(y) for y in A.fin.index)}")
     st.caption(f"Industry: {d.industry}  ·  Years of data analysed: {len(A.fin)}")
 
-    st.markdown("### 🛡️ Trust Snapshot")
+    st.markdown("### Trust Snapshot")
     cols = st.columns(3)
     for col, (title, (status, reason)) in zip(cols, A.snapshot.items()):
         with col:
             ui.trust_card(title, status, reason)
-    with st.expander("💡 How are these three badges decided?"):
+    with st.expander("How are these three badges decided?"):
         st.markdown(
             "- **Earnings quality**: is profit backed by real cash? (cash conversion, accruals and 4 red-flag checks)\n"
             "- **Manipulation risk**: does the pattern in the numbers resemble past earnings manipulators? (Beneish M-score)\n"
@@ -72,7 +72,7 @@ def tab_overview():
     if A.is_financial:
         st.warning("This looks like a bank, insurer or other financial company. Its statements work differently "
                    "(deposits and loans instead of inventory and sales), so the Beneish, Altman and several "
-                   "ratios are **not suitable** and are shown for reference only.", icon="🏦")
+                   "ratios are **not suitable** and are shown for reference only.")
 
     if d.description:
         st.markdown("### About the Company")
@@ -91,7 +91,7 @@ def tab_statements():
     sub = st.tabs(["Income Statement", "Balance Sheet", "Cash Flow"])
     for tab, key, df in zip(sub, ("income", "balance", "cashflow"), (A.data.income, A.data.balance, A.data.cashflow)):
         with tab:
-            with st.expander("❓ What is this?", expanded=False):
+            with st.expander("What is this?", expanded=False):
                 st.markdown(STATEMENT_EXPLAIN[key])
             table = statement_for_display(df)
             if table.empty:
@@ -164,7 +164,7 @@ def tab_cashflow():
         m = A.fcf[key][y]
         with cols[i % 2]:
             shown = (fmt_money(m.value, "") if unit == "num" else fmt_value(m.value, unit)) if m.ok else "N/A"
-            ui.card(f"{label} ({y})", shown, rater(m.value) if (m.ok and rater) else NA, tooltip(key),
+            ui.card(f"{label} ({y})", shown, rater(m.value) if (m.ok and rater and not A.is_financial) else NA, tooltip(key),
                     formula if m.ok else m.note)
             ui.explain(key)
     with st.expander("See every year"):
@@ -227,14 +227,14 @@ def tab_quality():
     with c1:
         if cc.ok:
             ui.card("Cash conversion (CFO ÷ net income)", fmt_value(cc.value, "x"),
-                    quality.rate_cash_conversion(cc.value), tooltip("cash_conversion"),
+                    NA if A.is_financial else quality.rate_cash_conversion(cc.value), tooltip("cash_conversion"),
                     "Green ≥ 1.0x · Amber 0.8-1.0x · Red < 0.8x")
         else:
             ui.card("Cash conversion (CFO ÷ net income)", "N/A", NA, tooltip("cash_conversion"), cc.note)
         ui.explain("cash_conversion")
     with c2:
         if acc.ok:
-            ui.card("Accruals ratio", fmt_value(acc.value, "pct"), quality.rate_accruals(acc.value),
+            ui.card("Accruals ratio", fmt_value(acc.value, "pct"), NA if A.is_financial else quality.rate_accruals(acc.value),
                     tooltip("accruals"), "Green ≤ 5% · Amber 5-10% · Red > 10% of avg. assets")
         else:
             ui.card("Accruals ratio", "N/A", NA, tooltip("accruals"), acc.note)
@@ -256,9 +256,9 @@ def tab_quality():
     b = A.beneish
     st.markdown("### Beneish M-Score")
     st.warning("The M-score is a **statistical indicator, not proof of manipulation**. Many honest companies "
-               "(fast growers, acquirers) score badly. It also **does not suit banks and insurers**.", icon="⚠️")
+               "(fast growers, acquirers) score badly. It also **does not suit banks and insurers**.")
     if A.is_financial:
-        st.error("This looks like a financial company, so treat the M-score as unreliable.", icon="🏦")
+        st.error("This looks like a financial company, so treat the M-score as unreliable.")
     ui.explain("beneish", "What is the Beneish M-score?")
 
     left, right = st.columns([1, 2])
@@ -319,11 +319,11 @@ def tab_health():
         if t.group != group:
             group = t.group
             st.markdown(f"*{group}*")
-        icon = "✅" if t.passed else "❌" if t.passed is False else "➖"
+        icon = (ui.badge(GREEN, "Pass") if t.passed else ui.badge(RED, "Fail") if t.passed is False else ui.badge(NA, "N/A"))
         c1, c2 = st.columns([3, 3])
-        c1.markdown(f"{icon} **{t.name}**")
+        c1.markdown(f"{icon} &nbsp;**{t.name}**", unsafe_allow_html=True)
         c2.caption(t.detail)
-    with st.expander("💡 Explain each test simply"):
+    with st.expander("Explain each test simply"):
         for t in p.tests:
             st.markdown(f"**{t.name}**: {EXPLAIN[t.key][0]} {EXPLAIN[t.key][1]}")
 
@@ -331,10 +331,10 @@ def tab_health():
     z = A.altman
     st.markdown("### Altman Z-Score")
     st.warning("The Z-score was built for listed manufacturers. It is **not suitable for banks, insurers and other "
-               "financial companies**, and less reliable for software/service firms.", icon="⚠️")
+               "financial companies**, and less reliable for software/service firms.")
     ui.explain("altman", "What is the Altman Z-score?")
     if A.is_financial:
-        st.error("This looks like a financial company: ignore the Z-score.", icon="🏦")
+        st.error("This looks like a financial company: ignore the Z-score.")
     if z.score is None:
         ui.card(f"Z-score ({z.year})", "N/A", NA, tooltip("altman"), "")
         ui.na_note(z.note or "Could not be calculated.")
@@ -359,14 +359,14 @@ def tab_health():
 def summary_block():
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("### 💪 Strengths")
+        st.markdown("### Strengths")
         if A.strengths:
             for s in A.strengths:
                 ui.item(GREEN, s)
         else:
             st.caption("No clear strengths were detected with the available data.")
     with c2:
-        st.markdown("### 🚩 Warning Signs")
+        st.markdown("### Warning Signs")
         if A.warnings:
             for status, s in A.warnings:
                 ui.item(status, s)
@@ -379,7 +379,7 @@ def summary_block():
     if ai_summary.get_api_key() is None:
         return
     st.divider()
-    st.markdown("### 🤖 AI Analyst Summary")
+    st.markdown("### AI Analyst Summary")
     key_present = True
     state_key = f"ai_{A.data.ticker}"
     if st.button("Generate plain-English analyst summary", disabled=not key_present):
@@ -527,7 +527,7 @@ def glossary_block():
 
 
 def tab_methodology():
-    st.markdown("### ⚠️ General Limitations")
+    st.markdown("### General Limitations")
     for line in GENERAL_LIMITATIONS:
         st.markdown(f"- {line}")
     st.markdown("### Ratios")
