@@ -180,6 +180,7 @@ code, [data-testid="stMarkdownContainer"] code {{ background:#EEF2F6 !important;
 [data-testid="stTooltipIcon"] svg, [data-testid="stTooltipHoverTarget"] svg {{ color:#64748B !important; }}
 [data-testid="stExpander"] details {{ border:1px solid {BORDER} !important; border-radius:12px; }}
 
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; overflow-wrap:anywhere; line-height:1.25; font-size:1.7rem !important; }}
 /* ---------- phones and small screens ---------- */
 [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], .stAppDeployButton {{ display:none !important; }}
 @media (max-width: 768px) {{
