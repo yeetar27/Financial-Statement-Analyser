@@ -526,30 +526,49 @@ def glossary_block():
 
 
 def tab_methodology():
-    st.markdown("### General Limitations")
-    for line in GENERAL_LIMITATIONS:
-        st.markdown(f"- {line}")
-    st.markdown("### Ratios")
+    q = st.text_input("Search the Methodology", key="method_q",
+                      placeholder="e.g. margin, cash, Beneish, formula").strip().lower()
+    hit = lambda *parts: (not q) or any(q in str(p).lower() for p in parts)  # noqa: E731
+    shown = 0
+    if not q:
+        st.markdown("### General Limitations")
+        for line in GENERAL_LIMITATIONS:
+            st.markdown(f"- {line}")
+    if any(hit(sp["label"], sp["group"], sp["formula"], sp["thresholds"], explain_md(k_)) for k_, sp in rt.RATIOS.items()):
+        st.markdown("### Ratios")
     for key, spec in rt.RATIOS.items():
-        with st.expander(f"{title_case(spec['label'])}  ·  {spec['group']}"):
+        if not hit(spec["label"], spec["group"], spec["formula"], spec["thresholds"], explain_md(key)):
+            continue
+        shown += 1
+        with st.expander(f"{title_case(spec['label'])}  ·  {spec['group']}", expanded=bool(q)):
             st.markdown(f"**Formula:** {spec['formula']}")
             st.markdown(explain_md(key))
             st.markdown(f"**Thresholds (rules of thumb):** {spec['thresholds']}")
             st.markdown("**Data source:** Yahoo Finance annual statements via `yfinance`.")
             st.markdown("**Limitations:** thresholds differ by industry; one year of data can be unusual; "
                         "missing line items produce N/A.")
-    st.markdown("### Earnings Quality, Scores and Badges")
+    if any(hit(m["name"], m["formula"], m["meaning"], m["thresholds"], m["limits"]) for m in METHOD_OTHER):
+        st.markdown("### Earnings Quality, Scores and Badges")
     for m in METHOD_OTHER:
-        with st.expander(m["name"]):
+        if not hit(m["name"], m["formula"], m["meaning"], m["thresholds"], m["limits"]):
+            continue
+        shown += 1
+        with st.expander(m["name"], expanded=bool(q)):
             st.markdown(f"**Formula:** {m['formula']}")
             st.markdown(f"**Plain English:** {m['meaning']}")
             st.markdown(f"**Thresholds:** {m['thresholds']}")
             st.markdown("**Data source:** Yahoo Finance annual statements via `yfinance`.")
             st.markdown(f"**Limitations:** {m['limits']}")
-    st.markdown("### The 8 Beneish Components")
+    if any(hit(k_, explain_md(k_)) for k_ in quality.BENEISH_COMPONENTS):
+        st.markdown("### The 8 Beneish Components")
     for k in quality.BENEISH_COMPONENTS:
-        with st.expander(k):
+        if not hit(k, explain_md(k)):
+            continue
+        shown += 1
+        with st.expander(k, expanded=bool(q)):
             st.markdown(explain_md(k))
+    if q and not shown:
+        st.info("No match. Try another word, or clear the search box.")
 
 
 

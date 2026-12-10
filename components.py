@@ -6,6 +6,7 @@ app.py calls these so that every tab looks the same.
 from __future__ import annotations
 
 import html
+import re
 
 import pandas as pd
 import streamlit as st
@@ -250,8 +251,27 @@ def _cell(v, digits):
     return html.escape(str(v)), ""
 
 
-def html_table(df: pd.DataFrame, digits: int = 1):
-    """Plain neutral grey/white table (no blue), numbers right-aligned, N/A for holes."""
+def html_table(df: pd.DataFrame, digits: int = 1, search: bool | None = None, key: str | None = None):
+    """Plain neutral grey/white table (no blue), numbers right-aligned, N/A for holes.
+
+    Tables with 8+ rows get a search box that filters the rows (row labels and text cells)."""
+    import hashlib
+    total = len(df)
+    if search is None:
+        search = total >= 8
+    if search:
+        sig = f"{list(df.index)[:6]}|{list(df.columns)}|{total}"
+        k = key or "tbl_" + hashlib.md5(sig.encode()).hexdigest()[:10]
+        q = st.text_input("Search This Table", key=k, placeholder="Type a word, e.g. revenue, debt, cash").strip().lower()
+        if q:
+            def hit(idx, row):
+                texts = [str(idx)] + [html.unescape(re.sub(r"<[^>]+>", "", v)) if isinstance(v, str) else "" for v in row]
+                return any(q in t.lower() for t in texts)
+            df = df[[hit(i, r) for i, r in zip(df.index, df.values)]]
+            st.caption(f"{len(df)} of {total} rows shown.")
+            if df.empty:
+                st.info("No row matches that word. Clear the search box to see every row.")
+                return
     head = f"<th>{html.escape(str(df.index.name or ''))}</th>" + "".join(
         f"<th class='num'>{html.escape(str(c))}</th>" for c in df.columns)
     body = []

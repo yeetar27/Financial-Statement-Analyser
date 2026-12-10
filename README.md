@@ -97,7 +97,7 @@ all thresholds are rules of thumb; Beneish and Altman do **not** suit banks and 
 | `shell.py` | Shared pieces: side menu, ticker box, page header, Back/Next, footer |
 | `components.py` | The Clean light CSS and small UI pieces |
 | `assets/` | `icon.png` (browser tab icon) and `logo.svg` |
-| `.streamlit/config.toml` | Dark theme colours |
+| `.streamlit/config.toml` | Light theme colours (keep this folder, it must be named exactly `.streamlit`) |
 
 Pages: **Home**, **Analyse** (Overview, Statements, Ratios, DuPont, Trust Checks, Health Scores, Red Flags & Summary,
 Free Cash Flow, Quarterly & TTM), **Compare** (Two stocks, Vs peers, Up to 3 stocks), **Learn** (Glossary, Methodology), **About**.
