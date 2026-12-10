@@ -20,7 +20,7 @@ STATUS_COLOR = {GREEN: "#16A34A", AMBER: "#D97706", RED: "#DC2626", NA: GREY}
 def _base(fig, height=300, title=None):
     fig.update_layout(template="plotly_white", height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", margin=dict(l=10, r=10, t=80 if title else 70, b=10),
                       title=dict(text=title, font=dict(size=14), y=0.97, yanchor="top") if title else None,
-                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="DM Sans, sans-serif", color="#0F172A"))
+                      legend=dict(orientation="h", y=1.0 if title else 1.14, yanchor="bottom", x=0), font=dict(family="Source Sans 3, Segoe UI, Arial, sans-serif", color="#0F172A"))
     if not title and len(fig.data) <= 1 and not fig.layout.annotations:
         fig.update_layout(margin=dict(l=10, r=10, t=20, b=10), showlegend=False)
     fig.update_xaxes(gridcolor="#E2E8F0")

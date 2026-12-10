@@ -24,9 +24,11 @@ BG, PANEL, BORDER, MUTED, INK = "#F8FAFC", "#FFFFFF", "#E2E8F0", "#475569", "#0F
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
-html {{ font-size: 112.5%; }}
-html, body, .stApp, .stApp button, .stApp input, .stApp textarea, .stApp select {{ font-family:'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }}
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap');
+html {{ font-size: 115%; }}
+html, body, .stApp, .stApp button, .stApp input, .stApp textarea, .stApp select {{ font-family:'Source Sans 3', 'Segoe UI', Calibri, Arial, sans-serif; font-variant-numeric:tabular-nums; }}
+h1, h2, h3, h4, .ptitle, .hero-title, .sec-title, .co-name, .feat-t, .snap .title, .card .value, .score .num {{ font-family:'Source Serif 4', Georgia, 'Times New Roman', serif !important; }}
+h1, h2, h3, h4, .ptitle, .hero-title {{ letter-spacing:0 !important; }}
 .stApp {{ background:{BG}; color:{INK}; }}
 .stApp, .stApp p, .stApp li, .stApp label, .stApp span {{ color:{INK}; }}
 .stApp [data-testid="stCaptionContainer"], .stApp .stCaption {{ color:{MUTED}; }}
