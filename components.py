@@ -112,6 +112,7 @@ nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5
 .dot {{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; }}
 
 /* ---------- inputs ---------- */
+[data-testid="InputInstructions"] {{ display:none !important; }}
 .stTextInput input {{ background:#fff; border:1.5px solid #CBD5E1; border-radius:10px; color:{INK}; font-weight:600; font-size:1.05rem; }}
 .stTextInput input:focus {{ border-color:{TEAL}; box-shadow:0 0 0 1px {TEAL}; }}
 .stButton > button {{ border-radius:8px; border:1px solid #CBD5E1; background:#fff; color:#334155; font-weight:500; }}
@@ -119,24 +120,34 @@ nav[data-testid="stTopNav"] {{ width:100%; justify-content:space-evenly; gap:0.5
 .stFormSubmitButton > button {{ background:{TEAL}; border:0; border-radius:8px; font-weight:600; }}
 .stFormSubmitButton > button, .stFormSubmitButton > button * {{ color:#fff !important; }}
 .stFormSubmitButton > button:hover {{ background:{TEAL_DARK}; }}
+[data-testid="stPills"] button, [data-testid="stPills"] [role="option"], button[kind="pills"], button[kind="pillsActive"] {{ border-radius:999px; }}
 [data-testid="stForm"] {{ border:0; padding:0; }}
 [data-testid="stMetric"] {{ background:{PANEL}; border:1px solid {BORDER}; border-radius:12px; padding:12px 16px; }}
 [data-testid="stExpander"] {{ background:{PANEL}; border:1px solid {BORDER}; border-radius:12px; }}
 
 /* ---------- tables ---------- */
+.fs-table-wrap {{ overflow-x:auto; border:1px solid {BORDER}; border-radius:12px; background:#fff; }}
+table.fs-table {{ width:100%; border-collapse:collapse; font-size:0.98rem; }}
+table.fs-table th, table.fs-table td {{ padding:10px 16px; border-bottom:1px solid #E5E7EB; text-align:left; color:{INK}; white-space:nowrap; }}
+table.fs-table thead th {{ background:#F3F4F6; color:#374151; font-size:0.78rem; letter-spacing:.06em; text-transform:uppercase; position:sticky; top:0; }}
+table.fs-table tbody th {{ font-weight:600; background:#fff; position:sticky; left:0; }}
+table.fs-table th.num, table.fs-table td.num {{ text-align:right; }}
+table.fs-table td.na {{ color:#6B7280; text-align:right; }}
+table.fs-table tbody tr:hover td, table.fs-table tbody tr:hover th {{ background:#F9FAFB; }}
+table.fs-table tbody tr:last-child td, table.fs-table tbody tr:last-child th {{ border-bottom:0; }}
 table.h2h {{ width:100%; border-collapse:collapse; font-size:0.95rem; }}
-table.h2h th, table.h2h td {{ padding:10px 12px; text-align:left; border-bottom:1px solid {BORDER}; color:{INK}; }}
+table.h2h th, table.h2h td {{ padding:10px 12px; text-align:left; border-bottom:1px solid #E5E7EB; color:{INK}; }}
 table.h2h th {{ color:{MUTED}; font-weight:600; }}
 table.h2h td.win {{ background:{TEAL_TINT}; font-weight:700; }}
-table.gloss {{ width:100%; border-collapse:separate; border-spacing:0; background:{PANEL}; border:1px solid {BORDER}; border-radius:12px; overflow:hidden; font-size:1rem; }}
-table.gloss thead th {{ background:#F1F5F9; color:#334155; text-align:left; font-size:0.78rem; letter-spacing:.08em; text-transform:uppercase; padding:13px 18px; border-bottom:1px solid {BORDER}; }}
-table.gloss td {{ padding:14px 18px; border-bottom:1px solid {BORDER}; vertical-align:top; color:{INK}; line-height:1.5; }}
+table.gloss {{ width:100%; border-collapse:separate; border-spacing:0; background:{PANEL}; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden; font-size:1rem; }}
+table.gloss thead th {{ background:#F3F4F6; color:#374151; text-align:left; font-size:0.78rem; letter-spacing:.08em; text-transform:uppercase; padding:13px 18px; border-bottom:1px solid #E5E7EB; }}
+table.gloss td {{ padding:14px 18px; border-bottom:1px solid #E5E7EB; vertical-align:top; color:{INK}; line-height:1.5; }}
 table.gloss tbody tr:hover td {{ background:{TEAL_TINT}; }}
 table.gloss tbody tr:last-child td {{ border-bottom:0; }}
 table.gloss .g-term {{ font-weight:700; width:24%; white-space:nowrap; }}
 table.gloss .g-mean {{ color:#334155; }}
 table.gloss td:nth-child(2) {{ width:17%; white-space:nowrap; }}
-.g-tag {{ display:inline-block; padding:3px 12px; border-radius:999px; background:#F1F5F9; border:1px solid #CBD5E1; color:#334155; font-size:0.78rem; font-weight:600; }}
+.g-tag {{ display:inline-block; padding:3px 12px; border-radius:999px; background:#F3F4F6; border:1px solid #D1D5DB; color:#374151; font-size:0.78rem; font-weight:600; }}
 </style>
 """
 
@@ -187,6 +198,43 @@ def na_note(text: str):
     st.info(f"**N/A.** {text}")
 
 
+class Raw(str):
+    """A table cell that is already safe HTML (used for the coloured status dots)."""
+
+
+def dot_cell(status: str, text: str) -> Raw:
+    return Raw(f'<span class="dot" style="background:{COLORS[status]}"></span>{html.escape(text)}')
+
+
+def _cell(v, digits):
+    """(html, css class) for one table cell."""
+    import numbers
+    if isinstance(v, Raw):
+        return str(v), ""
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return "N/A", "na"
+    if isinstance(v, numbers.Integral) and not isinstance(v, bool):
+        return f"{int(v):,}", "num"
+    if isinstance(v, numbers.Real):
+        return f"{float(v):,.{digits}f}", "num"
+    return html.escape(str(v)), ""
+
+
+def html_table(df: pd.DataFrame, digits: int = 1):
+    """Plain neutral grey/white table (no blue), numbers right-aligned, N/A for holes."""
+    head = f"<th>{html.escape(str(df.index.name or ''))}</th>" + "".join(
+        f"<th class='num'>{html.escape(str(c))}</th>" for c in df.columns)
+    body = []
+    for idx, row in df.iterrows():
+        cells = ""
+        for v in row:
+            text, cls = _cell(v, digits)
+            cells += f"<td class='{cls}'>{text}</td>"
+        body.append(f"<tr><th scope='row'>{html.escape(str(idx))}</th>{cells}</tr>")
+    st.markdown(f'<div class="fs-table-wrap"><table class="fs-table"><thead><tr>{head}</tr></thead>'
+                f'<tbody>{"".join(body)}</tbody></table></div>', unsafe_allow_html=True)
+
+
 def styled_table(df: pd.DataFrame, digits: int = 1):
     """Number table with thousands separators and N/A for holes."""
-    st.dataframe(df.style.format(f"{{:,.{digits}f}}", na_rep="N/A"), width="stretch")
+    html_table(df, digits)

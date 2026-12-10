@@ -19,7 +19,7 @@ from analysis import analyse, latest_numbers
 from content import (EXPLAIN, GENERAL_LIMITATIONS, GLOSSARY, METHOD_OTHER, STATEMENT_EXPLAIN,
                      explain_md, tooltip)
 from data import fetch_quarterly, statement_for_display
-from utils import AMBER, GREEN, NA, RED, STATUS_EMOJI, fmt_money, fmt_value, is_missing, title_case
+from utils import AMBER, GREEN, NA, RED, fmt_money, fmt_value, is_missing, title_case
 
 A = None  # set by shell.company_page() before each page is drawn
 
@@ -64,9 +64,9 @@ def tab_overview():
             ui.trust_card(title, status, reason)
     with st.expander("How are these three badges decided?"):
         st.markdown(
-            "- **Earnings quality**: is profit backed by real cash? (cash conversion, accruals and 4 red-flag checks)\n"
-            "- **Manipulation risk**: does the pattern in the numbers resemble past earnings manipulators? (Beneish M-score)\n"
-            "- **Financial health**: is the company getting stronger, and is bankruptcy risk low? (Piotroski + Altman)\n\n"
+            "- **Earnings quality**: Is profit backed by real cash? (cash conversion, accruals and 4 red-flag checks)\n"
+            "- **Manipulation risk**: Does the pattern in the numbers resemble past earnings manipulators? (Beneish M-score)\n"
+            "- **Financial health**: Is the company getting stronger, and is bankruptcy risk low? (Piotroski + Altman)\n\n"
             "Green = good, amber = caution, red = warning, grey = could not be rated. "
             "These are **hints for further reading, not verdicts**. Details are in the other tabs.")
     if A.is_financial:
@@ -429,9 +429,9 @@ def compare_vs_peers():
         digits = 1 if unit == "pct" else 2
         shown.append({"Metric": title_case(r.label), "This company": fmt_value(r.company, unit, digits),
                       "Peer median": fmt_value(r.median, unit, digits), "Peers with data": r.n,
-                      "Verdict": f"{STATUS_EMOJI[status]} {text_v}"})
-    st.dataframe(__import__("pandas").DataFrame(shown).set_index("Metric"), width="stretch", height=36 * (len(shown) + 1))
-    st.caption("🟢 better than peers · 🔴 worse than peers · ⚪ in line (within 10%) or not enough data.")
+                      "Verdict": ui.dot_cell(status, text_v)})
+    ui.html_table(__import__("pandas").DataFrame(shown).set_index("Metric"))
+    st.caption("Green dot: better than peers. Red dot: worse than peers. Grey dot: in line (within 10%) or not enough data.")
     pct = table[(table.unit == "pct") & table.company.notna() & table["median"].notna()]
     if len(pct):
         st.plotly_chart(charts.peer_bars(list(pct.label), [v * 100 for v in pct.company],
@@ -478,10 +478,10 @@ def compare_side_by_side():
         col = {}
         for lab in labels:
             v, unit, status = d[lab]
-            col[title_case(lab)] = f"{STATUS_EMOJI[status]} {fmt_value(v, unit, 1 if unit == 'pct' else 2)}"
+            col[title_case(lab)] = ui.dot_cell(status, fmt_value(v, unit, 1 if unit == 'pct' else 2))
         table[f"{t} ({results[t].year})"] = col
-    st.dataframe(__import__("pandas").DataFrame(table), width="stretch", height=36 * (len(labels) + 1))
-    st.caption("🟢 good · 🟠 caution · 🔴 warning · ⚪ N/A or not suitable. Compared on each company's latest fiscal year.")
+    ui.html_table(__import__("pandas").DataFrame(table))
+    st.caption("Green dot: good. Amber dot: caution. Red dot: warning. Grey dot: N/A or not suitable. Compared on each company's latest fiscal year.")
     if any(r.is_financial for r in results.values()) and not all(r.is_financial for r in results.values()):
         st.warning("You are comparing a financial company with a non-financial one. Their ratios are not directly comparable.")
 
@@ -507,20 +507,19 @@ def glossary_block():
     import html as _h
 
     from content import GLOSSARY_CATEGORY
-    cats = ["All"] + sorted(set(GLOSSARY_CATEGORY.values()))
-    c1, c2 = st.columns([3, 2])
-    q = c1.text_input("Search a Term or Meaning", key="gloss_q", placeholder="e.g. equity, cash, debt").strip().lower()
-    cat = c2.selectbox("Show", cats, key="gloss_cat", format_func=lambda x: "All Categories" if x == "All" else x)
+    cats = sorted(set(GLOSSARY_CATEGORY.values()))
+    q = st.text_input("Search a Term or Meaning", key="gloss_q", placeholder="e.g. equity, cash, debt").strip().lower()
+    picked = st.pills("Filter by Category (pick one or more, or none to show all)", cats, selection_mode="multi", key="gloss_cats") or []
     rows = []
     for term in sorted(GLOSSARY, key=str.lower):
         meaning, tag = GLOSSARY[term], GLOSSARY_CATEGORY.get(term, "Analysis")
-        if (q and q not in term.lower() and q not in meaning.lower()) or (cat != "All" and tag != cat):
+        if (q and q not in term.lower() and q not in meaning.lower()) or (picked and tag not in picked):
             continue
         rows.append(f'<tr><td class="g-term">{_h.escape(title_case(term))}</td>'
                     f'<td><span class="g-tag">{_h.escape(tag)}</span></td><td class="g-mean">{_h.escape(meaning)}</td></tr>')
     st.caption(f"{len(rows)} of {len(GLOSSARY)} terms shown, A to Z.")
     if not rows:
-        st.info("No match. Try another word or choose All Categories.")
+        st.info("No match. Try another word or clear the category filter.")
         return
     st.markdown('<table class="gloss"><thead><tr><th>Term</th><th>Category</th><th>What It Means</th></tr></thead><tbody>'
                 + "".join(rows) + "</tbody></table>", unsafe_allow_html=True)

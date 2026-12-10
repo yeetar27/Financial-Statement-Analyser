@@ -354,7 +354,7 @@ def standardise_quarterly(q: QuarterlyData) -> pd.DataFrame:
 # --------------------------------------------------------------------------
 # Display helper for the Financial Statements tab
 # --------------------------------------------------------------------------
-_NOT_MONEY = ("per share", "eps", "shares", "share issued", "tax rate", "number", "ratio")
+_NOT_MONEY = ("per share", "eps", "shares", "share issued", "tax rate", "number", "ratio")  # matched as whole words
 
 
 def statement_for_display(df: pd.DataFrame) -> pd.DataFrame:
@@ -364,7 +364,8 @@ def statement_for_display(df: pd.DataFrame) -> pd.DataFrame:
     rows = {}
     for name, row in df.iterrows():
         label = str(name)
-        if any(k in label.lower() for k in _NOT_MONEY):
+        low = label.lower()
+        if any(re.search(r"\b" + re.escape(k) + r"\b", low) for k in _NOT_MONEY):
             rows[label + " (not in millions)"] = row
         else:
             rows[label] = row / 1e6
