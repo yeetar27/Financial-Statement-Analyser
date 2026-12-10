@@ -394,7 +394,7 @@ def ai_block():
         st.markdown("The **Red Flags & Summary** page already lists the main strengths and warnings, found by fixed rules.")
         return
     st.markdown(f"The AI reads the numbers already calculated for **{html.escape(A.data.name)}** and explains them in plain "
-                "English. It only sees these figures, it is told not to give buy or sell advice, and it can still make mistakes.")
+                "English. It only sees these figures and is told not to give buy or sell advice, but it can still make mistakes.")
     used = st.session_state.get("ai_used", 0)
     state_key = f"ai_{A.data.ticker}_{A.year}"
     if st.button("Write the AI Summary", type="primary", disabled=used >= MAX_AI_PER_SESSION and state_key not in st.session_state):
@@ -411,8 +411,6 @@ def ai_block():
             st.caption("AI-written from the calculated numbers only. Educational only, not financial advice.")
         else:
             st.error(text)
-    with st.expander("Exactly what is sent to the AI"):
-        st.json(ai_summary.build_facts(A))
 
 
 # ==========================================================================
